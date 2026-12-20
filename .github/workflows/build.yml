@@ -21,16 +21,19 @@ jobs:
             os: windows-2025
             platform: windows
             artifact: db3-windows-x64
+            package: dist/db3-windows-x64.zip
 
           - name: Linux x86-64
             os: ubuntu-26.04
             platform: linux
             artifact: db3-linux-x64
+            package: dist/db3-linux-x64.zip
 
           - name: macOS Universal
             os: macos-26
             platform: macos
             artifact: db3-macos-universal
+            package: dist/db3-macos-universal.zip
 
     steps:
       - name: Checkout repository
@@ -55,6 +58,12 @@ jobs:
             exit $LASTEXITCODE
           }
 
+      - name: Package Windows executable
+        if: matrix.platform == 'windows'
+        shell: pwsh
+        run: |
+          Compress-Archive -Path dist\db3.exe -DestinationPath dist\db3-windows-x64.zip -Force
+
       # Linux
       - name: Install GCC 16
         if: matrix.platform == 'linux'
@@ -75,6 +84,12 @@ jobs:
             dataframetable3.c \
             -o dist/db3
 
+      - name: Package Linux executable
+        if: matrix.platform == 'linux'
+        run: |
+          chmod +x dist/db3
+          zip -j dist/db3-linux-x64.zip dist/db3
+
       # macOS
       - name: Build macOS Universal
         if: matrix.platform == 'macos'
@@ -94,16 +109,22 @@ jobs:
 
           lipo -info dist/db3
 
-      # Upload each platform's executable
-      - name: Upload executable
+      - name: Package macOS executable
+        if: matrix.platform == 'macos'
+        run: |
+          chmod +x dist/db3
+          zip -j dist/db3-macos-universal.zip dist/db3
+
+      - name: Upload platform ZIP
         uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.artifact }}
-          path: dist/db3*
+          path: ${{ matrix.package }}
+          archive: false
           if-no-files-found: error
 
   release:
-    name: Package release
+    name: Create GitHub release
     needs: build
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-26.04
@@ -111,20 +132,12 @@ jobs:
       contents: write
 
     steps:
-      - name: Download artifacts
+      - name: Download platform ZIPs
         uses: actions/download-artifact@v7
         with:
           pattern: db3-*
           path: artifacts
-
-      - name: Package each platform as its own zip
-        run: |
-          set -euo pipefail
-          mkdir -p out
-          chmod +x artifacts/db3-linux-x64/db3 artifacts/db3-macos-universal/db3
-          zip -j out/db3-windows-x64.zip artifacts/db3-windows-x64/db3.exe
-          zip -j out/db3-linux-x64.zip artifacts/db3-linux-x64/db3
-          zip -j out/db3-macos-universal.zip artifacts/db3-macos-universal/db3
+          merge-multiple: true
 
       - name: Create or update GitHub release
         env:
@@ -132,8 +145,14 @@ jobs:
         run: |
           set -euo pipefail
           TAG="${GITHUB_REF_NAME}"
+          mapfile -t ZIP_FILES < <(find artifacts -maxdepth 1 -type f -name '*.zip' | sort)
+          if [ "${#ZIP_FILES[@]}" -ne 3 ]; then
+            echo "Expected 3 release zips, found ${#ZIP_FILES[@]}:" >&2
+            printf '%s\n' "${ZIP_FILES[@]}" >&2
+            exit 1
+          fi
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" out/*.zip --clobber
+            gh release upload "$TAG" "${ZIP_FILES[@]}" --clobber
           else
-            gh release create "$TAG" out/*.zip --title "db3 ${TAG}" --generate-notes
+            gh release create "$TAG" "${ZIP_FILES[@]}" --title "db3 ${TAG}" --generate-notes
           fi
