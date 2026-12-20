@@ -1,8 +1,7 @@
+
 name: Build db3
 
 on:
-  push:
-  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -20,26 +19,23 @@ jobs:
           - name: Windows x64
             os: windows-2025
             platform: windows
-            artifact: db3-windows-x64
-            package: dist/db3-windows-x64.zip
+            package: db3-windows-x64.zip
 
           - name: Linux x86-64
             os: ubuntu-26.04
             platform: linux
-            artifact: db3-linux-x64
-            package: dist/db3-linux-x64.zip
+            package: db3-linux-x64.zip
 
           - name: macOS Universal
             os: macos-26
             platform: macos
-            artifact: db3-macos-universal
-            package: dist/db3-macos-universal.zip
+            package: db3-macos-universal.zip
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
 
-      # Windows
+      # Windows x64
       - name: Configure MSVC
         if: matrix.platform == 'windows'
         uses: ilammy/msvc-dev-cmd@v1
@@ -50,6 +46,7 @@ jobs:
         if: matrix.platform == 'windows'
         shell: pwsh
         run: |
+          $ErrorActionPreference = 'Stop'
           New-Item -ItemType Directory -Force dist | Out-Null
 
           cl /nologo /Zc:preprocessor /std:c11 /utf-8 /Gy /GL /O2 /I. dataframetable3.c /Fe:dist\db3.exe /link /OPT:REF
@@ -58,18 +55,25 @@ jobs:
             exit $LASTEXITCODE
           }
 
-      - name: Package Windows executable
+      - name: Package Windows
         if: matrix.platform == 'windows'
         shell: pwsh
         run: |
-          Compress-Archive -Path dist\db3.exe -DestinationPath dist\db3-windows-x64.zip -Force
+          $ErrorActionPreference = 'Stop'
+          Push-Location dist
+          try {
+            Compress-Archive -LiteralPath db3.exe -DestinationPath db3-windows-x64.zip -Force
+          }
+          finally {
+            Pop-Location
+          }
 
-      # Linux
-      - name: Install GCC 16
+      # Linux x86-64
+      - name: Install GCC 16 and ZIP
         if: matrix.platform == 'linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y gcc-16
+          sudo apt-get install -y gcc-16 zip
 
       - name: Build Linux
         if: matrix.platform == 'linux'
@@ -84,14 +88,14 @@ jobs:
             dataframetable3.c \
             -o dist/db3
 
-      - name: Package Linux executable
+      - name: Package Linux
         if: matrix.platform == 'linux'
         run: |
           chmod +x dist/db3
-          zip -j dist/db3-linux-x64.zip dist/db3
+          zip -q -j dist/db3-linux-x64.zip dist/db3
 
-      # macOS
-      - name: Build macOS Universal
+      # macOS Universal
+      - name: Build macOS
         if: matrix.platform == 'macos'
         run: |
           mkdir -p dist
@@ -109,50 +113,16 @@ jobs:
 
           lipo -info dist/db3
 
-      - name: Package macOS executable
+      - name: Package macOS
         if: matrix.platform == 'macos'
         run: |
           chmod +x dist/db3
-          zip -j dist/db3-macos-universal.zip dist/db3
+          zip -q -j dist/db3-macos-universal.zip dist/db3
 
-      - name: Upload platform ZIP
+      # Upload the ZIP files directly, without an additional ZIP wrapper
+      - name: Upload packaged executable
         uses: actions/upload-artifact@v7
         with:
-          name: ${{ matrix.artifact }}
-          path: ${{ matrix.package }}
+          path: dist/${{ matrix.package }}
           archive: false
           if-no-files-found: error
-
-  release:
-    name: Create GitHub release
-    needs: build
-    if: startsWith(github.ref, 'refs/tags/v')
-    runs-on: ubuntu-26.04
-    permissions:
-      contents: write
-
-    steps:
-      - name: Download platform ZIPs
-        uses: actions/download-artifact@v7
-        with:
-          pattern: db3-*
-          path: artifacts
-          merge-multiple: true
-
-      - name: Create or update GitHub release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          TAG="${GITHUB_REF_NAME}"
-          mapfile -t ZIP_FILES < <(find artifacts -maxdepth 1 -type f -name '*.zip' | sort)
-          if [ "${#ZIP_FILES[@]}" -ne 3 ]; then
-            echo "Expected 3 release zips, found ${#ZIP_FILES[@]}:" >&2
-            printf '%s\n' "${ZIP_FILES[@]}" >&2
-            exit 1
-          fi
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "${ZIP_FILES[@]}" --clobber
-          else
-            gh release create "$TAG" "${ZIP_FILES[@]}" --title "db3 ${TAG}" --generate-notes
-          fi
