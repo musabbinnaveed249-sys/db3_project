@@ -294,7 +294,7 @@ The filename is used exactly as entered. The export is written to the current wo
 Changes are not written to the database file until you save or exit. Run:
 
 ```text
-s
+save
 ```
 
 The program asks whether to keep the current password-protection setting. Press Enter or answer `Yes` to keep it. Answer `No` to set a new password.
@@ -302,13 +302,13 @@ The program asks whether to keep the current password-protection setting. Press 
 To change the password directly:
 
 ```text
-s -pswrd "AnotherStrong#99"
+save -pswrd "AnotherStrong#99"
 ```
 
 To remove password protection:
 
 ```text
-s -decrypted
+save -decrypted
 ```
 
 Saving keeps the program open. If the save fails, the program reports the error and remains open so you can try again.
@@ -318,8 +318,12 @@ Saving keeps the program open. If the save fails, the program reports the error 
 ```text
 x
 ```
+or
+```text
+exit
+```
 
-`x` saves the database and exits. Closing the terminal, terminating the program, or interrupting it before saving can discard unsaved changes. Use `s` whenever you want to make sure your latest changes are written to the database file without exiting.
+`x` or `exit` saves the database and exits. Closing the terminal, terminating the program, or interrupting it before saving can discard unsaved changes. Use `s` whenever you want to make sure your latest changes are written to the database file without exiting.
 
 ## Field rules and limits
 
