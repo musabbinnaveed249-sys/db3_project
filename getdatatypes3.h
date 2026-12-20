@@ -99,7 +99,7 @@ static bool acquire_exclusive_lock(const char *db_path) {
     memcpy(lock_path, db_path, len);
     memcpy(lock_path + len, ".lock", 6);
 
-    g_db_lock = CreateFileA(lock_path, GENERIC_READ | GENERIC_WRITE | DELETE, 0, NULL, OPEN_ALWAYS,
+    g_db_lock = CreateFileA(lock_path, GENERIC_READ | GENERIC_WRITE | DELETE, 0, NULL, OPEN_ALWAYS, 
 							FILE_ATTRIBUTE_HIDDEN | FILE_FLAG_DELETE_ON_CLOSE, NULL);
 
     free(lock_path);
@@ -177,7 +177,7 @@ static void release_exclusive_lock(void) {
     free(g_db_lock_path);
     g_db_lock_path = NULL;
     if (lock_fp != NULL) {
-        fclose(lock_fp);
+        fclose(lock_fp); 
         lock_fp = NULL;
     }
 }
@@ -206,13 +206,17 @@ static bool acquire_exclusive_lock(const char *db_path) {
     for (int attempt = 0; attempt < 3; attempt++) {
         g_db_lock = open(lock_path, O_RDWR | O_CREAT, 0600);
         if (g_db_lock < 0) {
+            int saved = errno;
             free(lock_path);
+            errno = saved;
             return false;
         }
         if (flock(g_db_lock, LOCK_EX | LOCK_NB) < 0) {
+            int saved = errno;
             close(g_db_lock);
             g_db_lock = -1;
             free(lock_path);
+            errno = saved;
             return false;
         }
         struct stat fd_st, path_st;
@@ -265,7 +269,7 @@ static unsigned char collatz(uint64_t arg_num) {
 		}
 	}
 	return (unsigned char)cycle;
-}
+} 
 */
 
 static uint64_t ull_collatz(uint64_t arg_num) {
@@ -285,7 +289,7 @@ static uint64_t ull_collatz(uint64_t arg_num) {
 		}
 	}
 	return cycle;
-}
+} 
 
 static uint64_t mix64(uint64_t x) {
     x ^= x >> 33; x *= 0xff51afd7ed558ccdULL;
@@ -318,7 +322,7 @@ bool is_p_int(const char* int_str, int base) {
         if (base <= 10 && (int_str[i] > '0'+base-1 || int_str[i] < '0')) {
             ret_val = false;
             break;
-        } else if (base <= 16 && !(int_str[i] >= '0' && int_str[i] <= '9') &&
+        } else if (base <= 16 && !(int_str[i] >= '0' && int_str[i] <= '9') && 
                     !(int_str[i] >= 'a' && int_str[i] <= 'a'+base-11) &&
                     !(int_str[i] >= 'A' && int_str[i] <= 'A'+base-11)) {
             ret_val = false;
@@ -344,12 +348,12 @@ int digit_len(const size_t integer, const int base) {
     while (n > 0) {
         n /= base;
         i++;
-    }
+    } 
     return i;
 }
 
 /*
-static long long binary_search_int(const long long *dataset, const unsigned long long size, const long long search_value) {
+static long long binary_search_int(const long long *dataset, const unsigned long long size, const long long search_value) { 
     if (dataset == NULL) {
         return -2;
     }
@@ -367,7 +371,7 @@ static long long binary_search_int(const long long *dataset, const unsigned long
     return -1;
 }
 
-static long long binary_search_string(const char **dataset, const unsigned long long size, const char *search_str) {
+static long long binary_search_string(const char **dataset, const unsigned long long size, const char *search_str) { 
     if (dataset == NULL) {
         return -2;
     }
@@ -490,7 +494,7 @@ static void SubBytes_n_ShiftRows(AES_arr block[2], char mode) {
         case 'e':
             for (size_t i = 0; i < 8; i++) {
                 block[0].bytes[i] = sbox[block[0].bytes[i]];
-                block[1].bytes[i] = sbox[block[1].bytes[i]];
+                block[1].bytes[i] = sbox[block[1].bytes[i]]; 
             }
             tmp=list[1]; list[1]=list[5]; list[5]=list[9]; list[9]=list[13]; list[13]=tmp;
             tmp=list[2]; list[2]=list[10]; list[10]=tmp; tmp=list[6]; list[6]=list[14]; list[14]=tmp;
@@ -508,7 +512,7 @@ static void SubBytes_n_ShiftRows(AES_arr block[2], char mode) {
         default:
             fprintf(stderr, "\x1b[1;31mIncorrect Argument: SubBytes_n_ShiftRows(block, mode).\n                                                          ^^^^\n\x1b[1;31m Use 'e' or 'd' for mode.\x1b[0m\n");
             exit(1);
-    }
+    } 
 }
 
 static void MixColumns(AES_arr block[2], char mode) {
@@ -628,8 +632,8 @@ uint64_t *get_password_hash(const char* password, uint64_t password_hash[4]) {
             MixColumns(passblock+2, 'e');
             SubBytes_n_ShiftRows(passblock+2, 'e');
             memcpy(pass_array, passblock, 32);
-        }
-    }
+        } 
+    } 
     uint8_t *bytes = (uint8_t *)pass_array;
     for (size_t i = 0; i < 16; i++) {
         size_t j = 0;
@@ -743,7 +747,7 @@ bool decrypt_file(FILE *src, FILE *dst, const uint64_t password_hash[4], uint8_t
         }
     }
     if (!pad) {
-        *flag_error |= WRONG_PASSWORD;
+        *flag_error |= WRONG_PASSWORD; 
         return false;
     }
     fseek_64bit(src, 0, SEEK_SET);
@@ -785,11 +789,11 @@ bool decrypt_file(FILE *src, FILE *dst, const uint64_t password_hash[4], uint8_t
         counter++;
     }
     bool ret = (fwrite(last_block, 1, 16 - pad, dst) == (16 - pad));
-    if (ret) {
+    if (ret) { 
         fprintf(stdout, "\x1b[1;32m\r<| DB Decrypted |> [100.00%% / 100.00%%]");
-    }
-    fprintf(stdout, "\x1b[0m\n");
-    return ret;
+    } 
+    fprintf(stdout, "\x1b[0m\n"); 
+    return ret; 
 }
 
 void change_password(const char *password, uint64_t password_hash[4]) {
@@ -947,7 +951,7 @@ bool lz77_compress(FILE *fpin, FILE *fpout) {
     uint8_t previous_buff[1 << RECALL_BITS] = {0};
     uint16_t hash_head[1 << HASH_BITS] = {0};
     uint16_t hash_prev[1 << RECALL_BITS] = {0};
-    uint16_t write_pos = 0;
+    uint16_t write_pos = 0; 
     int seen = EOF;
     int cursor_bytes = 0;
     while (cursor_bytes < (1 << OFFSET_BITS) && (seen = fgetc(fpin)) != EOF) {
@@ -955,8 +959,8 @@ bool lz77_compress(FILE *fpin, FILE *fpout) {
     }
     uint8_t cursor_lim = (1 << OFFSET_BITS);
     if (cursor_bytes < (1 << (OFFSET_BITS - 2))) {
-        fputc(0, fpout);
-        fputc(0, fpout);
+        fputc(0, fpout); 
+        fputc(0, fpout); 
         fputc(cursor_bytes, fpout);
         uint64_t bitcount = 0;
         uint8_t byte_buffer[638] = {0};
@@ -1080,8 +1084,8 @@ bool lz77_compress(FILE *fpin, FILE *fpout) {
             for (int k = 0; k < (cursor_lim - 1); k++) {
                 cursor_buff[k] = cursor_buff[k+1];
             }
-            cursor_buff[(cursor_lim - 1)] = new_char;
-        }
+            cursor_buff[(cursor_lim - 1)] = new_char; 
+        } 
         counter++;
     }
     if (literal_count) {
@@ -1109,8 +1113,8 @@ bool lz77_decompress(FILE *fpin, FILE *fpout) {
     if (!fpin || !fpout) {return false;}
     fseek_64bit(fpin, 0, SEEK_SET);
     uint8_t flag_bytes[(1 << RECALL_BITS)] = {0};
-    uint16_t write_pos = 0;
-    uint16_t flag = 0;
+    uint16_t write_pos = 0; 
+    uint16_t flag = 0; 
     uint8_t counter = 0;
     while (fread(&flag, sizeof(flag), 1, fpin)) {
         switch (counter) {
@@ -1175,9 +1179,9 @@ static bool copy_file(FILE *in, FILE *out) {
     int ch;
     bool ok = true;
     while ((ch = fgetc(in)) != EOF) {
-        if (fputc(ch, out) == EOF) {
-            ok = false;
-            break;
+        if (fputc(ch, out) == EOF) { 
+            ok = false; 
+            break; 
         }
     }
     if (ferror(in)) {ok = false;}
@@ -1251,8 +1255,8 @@ static prf_val profile_hash(profile record) {
     hash_number *= 257;
     hash_number += (uint32_t)record.gender;
     proflen += (uint16_t)sizeof(record.birthdate) + (uint16_t)sizeof(record.gender);
-    prf_val profile = {0, 0};
-    profile.hash = hash_number;
+    prf_val profile = {0, 0}; 
+    profile.hash = hash_number; 
     profile.size = proflen;
     return profile;
 }
@@ -1263,7 +1267,7 @@ static size_t profile_hash_count = 0;
 static uint64_t profile_hash_total_size = 0;
 
 static bool add_hash_entry(prf_val record) {
-    if (!profile_hash_sequence) {
+    if (!profile_hash_sequence) { 
         profile_hash_sequence = malloc(profile_hash_capacity * sizeof(prf_val));
         if (profile_hash_sequence == NULL) {
             return false;
@@ -1287,7 +1291,7 @@ static bool add_hash_entry(prf_val record) {
 }
 
 static bool rm_hash_entry(size_t index) {
-    if (profile_hash_count == 0 || profile_hash_sequence == NULL || index >= profile_hash_count) {
+    if (profile_hash_count == 0 || profile_hash_sequence == NULL || index >= profile_hash_count) { 
         return false;
     }
     if (profile_hash_count + 2 < profile_hash_capacity / 2) {
@@ -1308,7 +1312,7 @@ static bool rm_hash_entry(size_t index) {
 }
 
 static bool ow_hash_entry(prf_val record, size_t index) {
-    if (profile_hash_count == 0 || profile_hash_sequence == NULL || index >= profile_hash_count) {
+    if (profile_hash_count == 0 || profile_hash_sequence == NULL || index >= profile_hash_count) { 
         return false;
     }
     profile_hash_total_size -= profile_hash_sequence[index].size;
@@ -1417,7 +1421,7 @@ bool add_to_history(char *string, unsigned int max_hist) {
         if (command_history == NULL) {
             release_string(string);
             return false;
-        }
+        } 
     } else if (cmd_hist_count < max_hist) {
         char **tmp = realloc(command_history, (cmd_hist_count + 1) * sizeof(*command_history));
         if (tmp == NULL) {
@@ -1502,8 +1506,8 @@ char *get_string(const char *prompt, ...) {
                             free(input_buf);
                             input_buf = malloc(length + 1);
                             if (input_buf) {
-                                if (string_input) {
-                                    memcpy(input_buf, string_input, length);
+                                if (string_input) { 
+                                    memcpy(input_buf, string_input, length); 
                                 }
                                 input_buf[length] = '\0';
                             }
@@ -1530,9 +1534,9 @@ char *get_string(const char *prompt, ...) {
                     capacity = len + 1;
                     memcpy(string_input, src, len + 1);
                     length = cursor = len;
-                    if (is_tty) {
-                        fwrite(string_input, 1, length, stdout);
-                        fflush(stdout);
+                    if (is_tty) { 
+                        fwrite(string_input, 1, length, stdout); 
+                        fflush(stdout); 
                     }
                     continue;
                 }
@@ -1574,13 +1578,13 @@ char *get_string(const char *prompt, ...) {
             if (capacity > SIZE_MAX / 2) {
                 free(string_input);
                 #ifndef _WIN32
-                free(input_buf);
+                free(input_buf); 
                 if (is_tty) {
                     tcsetattr(STDIN_FILENO, TCSANOW, &oldt);
                 }
                 #endif
                 return NULL;
-            }
+            } 
             size_t new_capacity;
             if (capacity == 1)      new_capacity = 32;
             else                    new_capacity = capacity * 2;
@@ -1590,7 +1594,7 @@ char *get_string(const char *prompt, ...) {
                 free(string_input);
                 while ((ch = getchar()) != '\n' && ch != EOF) {}
                 #ifndef _WIN32
-                free(input_buf);
+                free(input_buf); 
                 if (is_tty) {
                     tcsetattr(STDIN_FILENO, TCSANOW, &oldt);
                 }
@@ -1650,7 +1654,7 @@ char *get_string(const char *prompt, ...) {
         if (string_input == NULL) {
             fprintf(stderr, "\x1b[1;31mError: Memory allocation failed.\x1b[0m\n");
             #ifndef _WIN32
-            free(input_buf);
+            free(input_buf); 
             #endif
             return NULL;
         }
@@ -1664,7 +1668,7 @@ char *get_string(const char *prompt, ...) {
             free(string_input);
             fprintf(stderr, "\x1b[1;31mError: Memory allocation failed.\x1b[0m\n");
             #ifndef _WIN32
-            free(input_buf);
+            free(input_buf); 
             #endif
             return NULL;
         }
@@ -1674,7 +1678,7 @@ char *get_string(const char *prompt, ...) {
         free(string_input);
         fprintf(stderr, "\x1b[1;31mError: Memory allocation failed or Memory allocation overflow.\x1b[0m\n");
         #ifndef _WIN32
-        free(input_buf);
+        free(input_buf); 
         #endif
         return NULL;
     }
@@ -1690,7 +1694,7 @@ long long get_int(int _base, const char *prompt, ...) {
     if (_base > 10 || _base < 2) {
         fprintf(stderr, "\x1b[1;31mUse bases in range: 2 to 10.\x1b[0m\n");
         return LLONG_MAX;
-    }
+    }    
     size_t capacity = 0;
     char *string_input = NULL;
     long long result;
@@ -1715,7 +1719,7 @@ long long get_int(int _base, const char *prompt, ...) {
     #endif
 
 
-    while ((ch = getchar()) != '\n' && ch != EOF) {
+    while ((ch = getchar()) != '\n' && ch != EOF) { 
         #ifndef _WIN32
         // 1. Handle Escape Sequences (Arrow keys, Delete, etc.)
         if (ch == '\x1b') {
@@ -1791,7 +1795,7 @@ long long get_int(int _base, const char *prompt, ...) {
                 }
                 #endif
                 return LLONG_MAX;
-            }
+            } 
             size_t new_capacity;
             if (capacity == 0)      new_capacity = 32;
             else                    new_capacity = capacity * 2;
@@ -1864,7 +1868,7 @@ long long get_int(int _base, const char *prompt, ...) {
         }
     }
     #endif
-
+    
     if (ch == EOF) {
         if (ferror(stdin)) {
             perror("\n\x1b[1;31mError reading stdin");
@@ -1878,7 +1882,7 @@ long long get_int(int _base, const char *prompt, ...) {
     if (length == 0) {
         printf("\x1b[1;31mYou did not enter any digit. Enter a valid integer.\x1b[0m\n");
         free(string_input);
-        return LLONG_MAX;
+        return LLONG_MAX;        
     }
     if (length == 1 && (string_input[0] == '+' || string_input[0] == '-')) {
         printf("\x1b[1;31m%c is not a valid integer digit.\x1b[0m\n", string_input[0]);
@@ -1922,7 +1926,7 @@ double get_float(const char *prompt, ...) {
     int ch;
     bool decimal_seen = false;
     bool exponent_seen = false;
-    while ((ch = getchar()) != '\n' && ch != EOF) {
+    while ((ch = getchar()) != '\n' && ch != EOF) { 
         #ifndef _WIN32
         // 1. Handle Escape Sequences (Arrow keys, Delete, etc.)
         if (ch == '\x1b') {
@@ -1998,7 +2002,7 @@ double get_float(const char *prompt, ...) {
                 }
                 #endif
                 return DBL_MAX;
-            }
+            } 
             size_t new_capacity;
             if (capacity == 0)      new_capacity = 32;
             else                    new_capacity = capacity * 2;
@@ -2283,7 +2287,7 @@ char *get_password(bool *valid_password, const char *prompt, ...) {
         tcsetattr(STDIN_FILENO, TCSANOW, &newt);
     }
     #endif
-
+    
     int ch;
     while ((ch = read_key()) != '\n' && ch != '\r' && ch != EOF) {
         #ifdef _WIN32
@@ -2542,9 +2546,9 @@ static bool skip_string(FILE *file) {
 }
 
 
-/*
-Reads one '\0'-terminated string into a heap buffer and registers it
-for cleanup at exit. Returns NULL on failure (nothing is leaked).
+/* 
+Reads one '\0'-terminated string into a heap buffer and registers it 
+for cleanup at exit. Returns NULL on failure (nothing is leaked). 
 */
 static char *read_string(FILE *file) {
     size_t length = 0;
@@ -2562,9 +2566,9 @@ static char *read_string(FILE *file) {
     char *string = malloc(length + 1);
     if (string == NULL) {return NULL;}
     strcpy(string, buf);
-    if (strlen(string) > (long)(MAX_PROFILE_FIELD_LENGTH) || !register_string(string)) {
-        free(string);
-        return NULL;
+    if (strlen(string) > (long)(MAX_PROFILE_FIELD_LENGTH) || !register_string(string)) { 
+        free(string); 
+        return NULL; 
     }
     return string;
 }
@@ -2629,7 +2633,7 @@ date_t get_current_date(date_t *today) {
             fprintf(stderr, "\x1b[1;31mYour system clock is wrecked, fix it moron.");
             exit(1);
         }
-    }
+    } 
     #endif
     today->day   = (uint8_t)local.tm_mday;
     today->month = (uint8_t)(local.tm_mon + 1);
@@ -2700,7 +2704,7 @@ date_t parse_date(char *string, char seperator, uint8_t format, uint8_t tag) {
                 k--;
             }
             comp[i++][k] = '\0';
-            k = 0;
+            k = 0; 
             continue;
         }
         comp[i][k++] = (*p);
@@ -2770,7 +2774,7 @@ long long get_profile_count(const char *_filename) {
         bool lock_held = (g_db_lock != INVALID_HANDLE_VALUE);
         #else
         bool lock_held = (g_db_lock >= 0);
-        #endif
+        #endif        
         if (!lock_held) {
             acquire_exclusive_lock(_filename);
         }
@@ -2820,7 +2824,7 @@ bool write_profile_data(const profile *_data, const size_t _elements) {
         return false;
     }
     long long entry_start = sizeof(uint32_t);
-    for (size_t i = 0; i < _elements; i++) {
+    for (size_t i = 0; i < _elements; i++) { 
         if (ftell_64bit(file) != -1L) {
             entry_start = ftell_64bit(file);
         }
@@ -2842,7 +2846,7 @@ bool write_profile_data(const profile *_data, const size_t _elements) {
             fwrite(&_data[i].birthdate, sizeof(date_t), 1, file) == 1 &&
             fwrite(&_data[i].gender, sizeof(_data[i].gender), 1, file) == 1
         );
-
+        
         if (!data_entered) {
             fflush(file);
             if (ftruncate_64bit(fileno(file), entry_start) != 0) {
@@ -2968,12 +2972,12 @@ bool append_profile_data(const profile *_data, const size_t _elements) {
         size_t phone_len = strlen(_data[i].phone_no) + 1;
         size_t qual_len = strlen(_data[i].qualification) + 1;
         size_t job_len = strlen(_data[i].job_role) + 1;
-
+        
         size_t w1 = fwrite(_data[i].name, 1, name_len, file);
         size_t w2 = fwrite(_data[i].phone_no, 1, phone_len, file);
         size_t w3 = fwrite(_data[i].qualification, 1, qual_len, file);
         size_t w4 = fwrite(_data[i].job_role, 1, job_len, file);
-
+		
         bool data_entered = (
             w1 == name_len && w2 == phone_len &&
             w3 == qual_len && w4 == job_len &&
@@ -2981,7 +2985,7 @@ bool append_profile_data(const profile *_data, const size_t _elements) {
             fwrite(&_data[i].gender, sizeof(_data[i].gender), 1, file) == 1 &&
             fflush(file) != EOF
         );
-
+        
         if (!data_entered) {
             fflush(file);
             if (ftruncate_64bit(fileno(file), append_start) != 0) {
@@ -2995,7 +2999,7 @@ bool append_profile_data(const profile *_data, const size_t _elements) {
                         break;
                     }
                 }
-
+                
             }
             return false;
         }
@@ -3005,7 +3009,7 @@ bool append_profile_data(const profile *_data, const size_t _elements) {
 
     if (fflush(file) == EOF || fseek_64bit(file, 0, SEEK_SET) != 0 ||
         fwrite(&new_elements, sizeof(new_elements), 1, file) != 1) {
-
+        
         clearerr(file);
 
         if (fseek_64bit(file, 0, SEEK_SET) == 0) {
@@ -3070,7 +3074,7 @@ profile *retrieve_profile_data(const char *_filename, const size_t _range_from, 
     }
     bool registered = true;
     profile *array = calloc(req_mem, sizeof(profile));
-    /*yeh ek jugar hy.
+    /*yeh ek jugar hy. 
     *faida: frees at program exit automatically.
     *nuqsan: ints get stored as char bytes*/
     if (array == NULL || !(registered = register_string((char *)array))) {
@@ -3093,7 +3097,7 @@ profile *retrieve_profile_data(const char *_filename, const size_t _range_from, 
             ls->qualification = read_string(file);
             ls->job_role      = read_string(file);
 			long long dob_pos = ftell_64bit(file);
-            read_ok = ((dob_pos > -1) && ls->name != NULL && ls->phone_no != NULL && ls->qualification != NULL && ls->job_role != NULL &&
+            read_ok = ((dob_pos > -1) && ls->name != NULL && ls->phone_no != NULL && ls->qualification != NULL && ls->job_role != NULL && 
 					   fread(&ls->birthdate, sizeof(date_t), 1, file) == 1 && fread(&ls->gender, sizeof(unsigned char), 1, file) == 1);
 
         }
@@ -3176,10 +3180,10 @@ bool exists_profile_data(const profile reference, const char *_filename, bool *r
         ls.qualification = read_string(file);
         ls.job_role      = read_string(file);
 		long long dob_pos = ftell_64bit(file);
-        read_ok = (ls.name != NULL && ls.phone_no != NULL && ls.qualification != NULL &&
-                   ls.job_role != NULL && fread(&ls.birthdate, sizeof(date_t), 1, file) == 1 &&
+        read_ok = (ls.name != NULL && ls.phone_no != NULL && ls.qualification != NULL && 
+                   ls.job_role != NULL && fread(&ls.birthdate, sizeof(date_t), 1, file) == 1 && 
                    (dob_pos > -1) && fread(&ls.gender, sizeof(unsigned char), 1, file) == 1);
-
+        
         if (!read_ok) {
             release_string(ls.name);
             release_string(ls.phone_no);
@@ -3203,9 +3207,9 @@ bool exists_profile_data(const profile reference, const char *_filename, bool *r
             break;
         }
 
-        if (!matched && ignore != (int)i && to_lower_strcmp(ls.name, reference.name) && to_lower_strcmp(ls.qualification, reference.qualification) &&
-            to_lower_strcmp(ls.job_role, reference.job_role) && to_lower_strcmp(ls.phone_no, reference.phone_no) && ls.birthdate.day == reference.birthdate.day &&
-            ls.birthdate.month == reference.birthdate.month && ls.birthdate.year == reference.birthdate.year && ls.gender == reference.gender)
+        if (!matched && ignore != (int)i && to_lower_strcmp(ls.name, reference.name) && to_lower_strcmp(ls.qualification, reference.qualification) && 
+            to_lower_strcmp(ls.job_role, reference.job_role) && to_lower_strcmp(ls.phone_no, reference.phone_no) && ls.birthdate.day == reference.birthdate.day && 
+            ls.birthdate.month == reference.birthdate.month && ls.birthdate.year == reference.birthdate.year && ls.gender == reference.gender) 
         {
             matched = true;
             *record_index = (int)i;
@@ -3217,7 +3221,7 @@ bool exists_profile_data(const profile reference, const char *_filename, bool *r
         if (matched && hash_registered) {
             break;
         }
-
+        
     }
     return matched;
 }
@@ -3256,7 +3260,7 @@ bool delete_profile_data(const char *_filename, bool *file_perserved, const int 
         fprintf(stderr, "\x1b[1;31m");
         if (file == NULL) {
             fprintf(stderr, "Failed to open the lock file, check if file exists at all. ");
-        }
+        } 
         if (tmpfile == NULL) {
             fprintf(stderr, "Failed to create tmp: %s, for writing records. ", _tmpname);
         } else {
@@ -3318,8 +3322,8 @@ bool delete_profile_data(const char *_filename, bool *file_perserved, const int 
         ls.qualification = read_string(file);
         ls.job_role      = read_string(file);
 		long long dob_pos = ftell_64bit(file);
-        read_ok = (ls.name != NULL && ls.phone_no != NULL && ls.qualification != NULL &&
-                   ls.job_role != NULL && fread(&ls.birthdate, sizeof(date_t), 1, file) == 1 &&
+        read_ok = (ls.name != NULL && ls.phone_no != NULL && ls.qualification != NULL && 
+                   ls.job_role != NULL && fread(&ls.birthdate, sizeof(date_t), 1, file) == 1 && 
                    (dob_pos > -1) && fread(&ls.gender, sizeof(unsigned char), 1, file) == 1);
 
         if (shift_index < record_elements) {
@@ -3337,7 +3341,7 @@ bool delete_profile_data(const char *_filename, bool *file_perserved, const int 
             size_t qual_len = strlen(ls.qualification) + 1;
             size_t job_len = strlen(ls.job_role) + 1;
             *file_perserved = true;
-
+			
             size_t w1 = fwrite(ls.name, 1, name_len, tmpfile);
             size_t w2 = fwrite(ls.phone_no, 1, phone_len, tmpfile);
             size_t w3 = fwrite(ls.qualification, 1, qual_len, tmpfile);
@@ -3351,7 +3355,7 @@ bool delete_profile_data(const char *_filename, bool *file_perserved, const int 
                 fflush(tmpfile) != EOF
             );
 
-
+            
             if (!data_entered) {
                 fprintf(stderr, "\x1b[1;31mFailed to delete records.\x1b[0m\n");
                 all_processed = false;
@@ -3405,10 +3409,10 @@ bool overwrite_profile_data(const char *_filename, bool *file_perserved, const i
         if (!is_date_valid(mod_flds->birthdate, modiftag) || new_age < 16 || new_age > 150) {
             fprintf(stderr, "\x1b[1;31mYou cannot overwrite with an invalid date of birth: '-dob %d-%d-%d'. Enter a valid date of birth.\x1b[0m\n", mod_flds->birthdate.day, mod_flds->birthdate.month, mod_flds->birthdate.year);
             *file_perserved = true;
-            return false;
+            return false;            
         }
     }
-    if ((*mod_flds).name == NULL && (*mod_flds).phone_no == NULL && (*mod_flds).qualification == NULL &&
+    if ((*mod_flds).name == NULL && (*mod_flds).phone_no == NULL && (*mod_flds).qualification == NULL && 
         (*mod_flds).job_role == NULL && (*mod_flds).birthdate.day == 0 && (*mod_flds).birthdate.month == 0 && (*mod_flds).birthdate.year == 0 && (*mod_flds).gender == 0) {
         *file_perserved = true;
         return true;
@@ -3436,7 +3440,7 @@ bool overwrite_profile_data(const char *_filename, bool *file_perserved, const i
         if (file == NULL) {
             fprintf(stderr, "Failed to open lock file, check if file exists at all. ");
 
-        }
+        } 
         if (tmpfile == NULL) {
             fprintf(stderr, "Failed to create tmp: %s, for writing records. ", _tmpname);
         } else {
@@ -3494,8 +3498,8 @@ bool overwrite_profile_data(const char *_filename, bool *file_perserved, const i
         ls.qualification = read_string(file);
         ls.job_role      = read_string(file);
 		long long dob_pos = ftell_64bit(file);
-        read_ok = (ls.name != NULL && ls.phone_no != NULL && ls.qualification != NULL &&
-                   ls.job_role != NULL && fread(&ls.birthdate, sizeof(date_t), 1, file) == 1 &&
+        read_ok = (ls.name != NULL && ls.phone_no != NULL && ls.qualification != NULL && 
+                   ls.job_role != NULL && fread(&ls.birthdate, sizeof(date_t), 1, file) == 1 && 
                    (dob_pos > -1) && fread(&ls.gender, sizeof(unsigned char), 1, file) == 1);
 
         if (read_ok) {
@@ -3504,10 +3508,10 @@ bool overwrite_profile_data(const char *_filename, bool *file_perserved, const i
                     old_hash = profile_hash(ls);
                     change_hash = true;
                 }
-                if (((*mod_flds).name == NULL || strcmp(ls.name, (*mod_flds).name) == 0) &&
-                    ((*mod_flds).phone_no == NULL || strcmp(ls.phone_no, (*mod_flds).phone_no) == 0) &&
-                    ((*mod_flds).qualification == NULL || strcmp(ls.qualification, (*mod_flds).qualification) == 0) &&
-                    ((*mod_flds).job_role == NULL || strcmp(ls.job_role, (*mod_flds).job_role) == 0) &&
+                if (((*mod_flds).name == NULL || strcmp(ls.name, (*mod_flds).name) == 0) && 
+                    ((*mod_flds).phone_no == NULL || strcmp(ls.phone_no, (*mod_flds).phone_no) == 0) && 
+                    ((*mod_flds).qualification == NULL || strcmp(ls.qualification, (*mod_flds).qualification) == 0) && 
+                    ((*mod_flds).job_role == NULL || strcmp(ls.job_role, (*mod_flds).job_role) == 0) && 
                     (((*mod_flds).birthdate.year == 0 && (*mod_flds).birthdate.month == 0 && (*mod_flds).birthdate.day == 0) || ((*mod_flds).birthdate.year == ls.birthdate.year && (*mod_flds).birthdate.month == ls.birthdate.month && (*mod_flds).birthdate.day == ls.birthdate.day)) &&
                     ((*mod_flds).gender == 0 || ls.gender == (*mod_flds).gender)) {
                     fclose(tmpfile);
@@ -3540,7 +3544,7 @@ bool overwrite_profile_data(const char *_filename, bool *file_perserved, const i
                     ls.job_role = (*mod_flds).job_role;
                     (*mod_flds).job_role = NULL;
                 }
-                if (((*mod_flds).birthdate.day != 0 || (*mod_flds).birthdate.month != 0 || (*mod_flds).birthdate.year != 0) &&
+                if (((*mod_flds).birthdate.day != 0 || (*mod_flds).birthdate.month != 0 || (*mod_flds).birthdate.year != 0) && 
                     ((*mod_flds).birthdate.day != ls.birthdate.day || (*mod_flds).birthdate.month != ls.birthdate.month || (*mod_flds).birthdate.year != ls.birthdate.year)) {
                     ls.birthdate = (*mod_flds).birthdate;
                     (*mod_flds).birthdate = (date_t){0};
@@ -3551,13 +3555,13 @@ bool overwrite_profile_data(const char *_filename, bool *file_perserved, const i
                 }
                 if (change_hash)    {ow_hash_entry(profile_hash(ls), i);}
             }
-
+			
             size_t name_len = strlen(ls.name) + 1;
             size_t phone_len = strlen(ls.phone_no) + 1;
             size_t qual_len = strlen(ls.qualification) + 1;
             size_t job_len = strlen(ls.job_role) + 1;
             *file_perserved = true;
-
+			
             size_t w1 = fwrite(ls.name, 1, name_len, tmpfile);
             size_t w2 = fwrite(ls.phone_no, 1, phone_len, tmpfile);
             size_t w3 = fwrite(ls.qualification, 1, qual_len, tmpfile);
@@ -3571,7 +3575,7 @@ bool overwrite_profile_data(const char *_filename, bool *file_perserved, const i
                 fflush(tmpfile) != EOF
             );
 
-
+            
             if (!data_entered) {
                 fprintf(stderr, "\x1b[1;31mFailed to overwrite records.\x1b[0m\n");
                 if (change_hash)    {ow_hash_entry(old_hash, index_o);}
@@ -3717,10 +3721,10 @@ char **read_csv_row(FILE *csv, int *columns, bool *last_row) {
                 }
                 capacity *= 2;
                 char *tmp = realloc(string, capacity);
-                if (tmp == NULL) {
+                if (tmp == NULL) { 
                     free(string);
                     free_string_array(array, (int)arr_len);
-                    return NULL;
+                    return NULL; 
                 }
                 string = tmp;
             }
@@ -3776,11 +3780,11 @@ char **read_csv_row(FILE *csv, int *columns, bool *last_row) {
         }
         string = tmp;
     }
-    if (ch == EOF && length == 0 && arr_len == 0 && !qoutes_closed) {
-        free(string);
+    if (ch == EOF && length == 0 && arr_len == 0 && !qoutes_closed) { 
+        free(string); 
         free_string_array(array, (int)arr_len);
         *last_row = true;
-        return NULL;
+        return NULL; 
     } else if (ch == EOF) {
         *last_row = true;
     } else if (ch == '\n') {
@@ -3973,7 +3977,7 @@ bool export_profile_data(const char *src_filename, const char *dst_filename, uns
                 size_t phone_len = strlen(ls.phone_no);
                 size_t qual_len  = strlen(ls.qualification);
                 size_t job_len   = strlen(ls.job_role);
-                char dob_str[19] = {0};
+                char dob_str[19] = {0}; 
                 snprintf(dob_str, sizeof(dob_str), "%s %hhu, %hu", month_name_variations[1][ls.birthdate.month - 1], ls.birthdate.day, ls.birthdate.year);
                 size_t dob_len   = strlen(dob_str);
 
@@ -4040,8 +4044,8 @@ bool export_profile_data(const char *src_filename, const char *dst_filename, uns
             ls.qualification = read_string(srcfile);
             ls.job_role      = read_string(srcfile);
             long long dob_pos = ftell_64bit(srcfile);
-            read_ok = (ls.name != NULL && ls.phone_no != NULL && ls.qualification != NULL &&
-                    ls.job_role != NULL && fread(&ls.birthdate, sizeof(date_t), 1, srcfile) == 1 &&
+            read_ok = (ls.name != NULL && ls.phone_no != NULL && ls.qualification != NULL && 
+                    ls.job_role != NULL && fread(&ls.birthdate, sizeof(date_t), 1, srcfile) == 1 && 
                     (dob_pos > -1) && fread(&ls.gender, sizeof(unsigned char), 1, srcfile) == 1);
 
             if (read_ok) {
@@ -4099,7 +4103,7 @@ bool export_profile_data(const char *src_filename, const char *dst_filename, uns
                 *src_file_ok = false;
                 break;
             }
-        }
+        } 
         if (flags & TXT) {
             ls.birthdate = (date_t){0};
             ls.name          = read_string(srcfile);
@@ -4107,8 +4111,8 @@ bool export_profile_data(const char *src_filename, const char *dst_filename, uns
             ls.qualification = read_string(srcfile);
             ls.job_role      = read_string(srcfile);
             long long dob_pos = ftell_64bit(srcfile);
-            read_ok = (ls.name != NULL && ls.phone_no != NULL && ls.qualification != NULL &&
-                    ls.job_role != NULL && fread(&ls.birthdate, sizeof(date_t), 1, srcfile) == 1 &&
+            read_ok = (ls.name != NULL && ls.phone_no != NULL && ls.qualification != NULL && 
+                    ls.job_role != NULL && fread(&ls.birthdate, sizeof(date_t), 1, srcfile) == 1 && 
                     (dob_pos > -1) && fread(&ls.gender, sizeof(unsigned char), 1, srcfile) == 1);
 
             if (read_ok) {
@@ -4126,8 +4130,8 @@ bool export_profile_data(const char *src_filename, const char *dst_filename, uns
                             column_length[4], sep_fill,
                             column_length[5], sep_fill,
                             column_length[6], sep_fill);
-                    fprintf(dstfile, "| %-*s | %-*s | %*s | %-*s | %-*s | %*s | %*s | %*s |\n", index_len, "#",
-                            column_length[0], "NAME", column_length[1], "PHONE NO.", column_length[2], "DATE OF BIRTH", column_length[3], "AGE",
+                    fprintf(dstfile, "| %-*s | %-*s | %*s | %-*s | %-*s | %*s | %*s | %*s |\n", index_len, "#", 
+                            column_length[0], "NAME", column_length[1], "PHONE NO.", column_length[2], "DATE OF BIRTH", column_length[3], "AGE", 
                             column_length[4], "GENDER", column_length[5], "QUALIFICATION", column_length[6], "JOB TITLE");
                     fprintf(dstfile, "+-%.*s---%.*s---%.*s---%.*s---%.*s---%.*s---%.*s---%.*s-+\n",
                             index_len, sep_fill,
@@ -4140,14 +4144,14 @@ bool export_profile_data(const char *src_filename, const char *dst_filename, uns
                             column_length[6], sep_fill);
                 }
 
-                fprintf(dstfile, "| %-*d | %-*s | %*s | %*s | %*d | %-*s | %*s | %*s |\n",
-                        index_len, (int)i,
-                        column_length[0], ls.name,
-                        column_length[1], ls.phone_no,
-                        column_length[2], dob_str,
-                        column_length[3], age,
-                        column_length[4], ((ls.gender == 'm') ? "Male" : "Female"),
-                        column_length[5], ls.qualification,
+                fprintf(dstfile, "| %-*d | %-*s | %*s | %*s | %*d | %-*s | %*s | %*s |\n", 
+                        index_len, (int)i, 
+                        column_length[0], ls.name, 
+                        column_length[1], ls.phone_no, 
+                        column_length[2], dob_str, 
+                        column_length[3], age, 
+                        column_length[4], ((ls.gender == 'm') ? "Male" : "Female"), 
+                        column_length[5], ls.qualification, 
                         column_length[6], ls.job_role);
 
                 release_string(ls.name); ls.name = NULL;
@@ -4158,7 +4162,7 @@ bool export_profile_data(const char *src_filename, const char *dst_filename, uns
                 ls.gender = '\0';
                 k++;
 
-                if (k == exp_count)
+                if (k == exp_count) 
                 {
                     fprintf(dstfile, "+-%.*s---%.*s---%.*s---%.*s---%.*s---%.*s---%.*s---%.*s-+\n",
                             index_len, sep_fill,
@@ -4198,7 +4202,7 @@ bool save_database(const char *src_filename, const char *password, uint64_t pass
     #define ORIGINAL_ENC 0b10
     if (!lock_fp) {
         fprintf(stderr, "\x1b[1;31mFailed to save '%s': the database was unexpectedly closed.\x1b[0m\n", src_filename);
-        return false;
+        return false;        
     }
     if (fflush(lock_fp) == EOF || fseek_64bit(lock_fp, 0, SEEK_SET) != 0) {
         fprintf(stderr, "\x1b[1;31mFailed to save '%s'.\x1b[0m\n", src_filename);
@@ -4210,7 +4214,7 @@ bool save_database(const char *src_filename, const char *password, uint64_t pass
     char *tmpname = malloc(file_len + 3);
     if (tmpname == NULL) {
         tmpname = alt_tmpname;
-        original |= ORIGINAL_TMP;
+        original |= ORIGINAL_TMP; 
     } else {
         memcpy(tmpname, src_filename, file_len - 6);
         tmpname[file_len - 6] = '\0';
@@ -4240,7 +4244,7 @@ bool save_database(const char *src_filename, const char *password, uint64_t pass
         } else {
             memcpy(encname, src_filename, file_len - 6);
             encname[file_len - 6] = '\0';
-            strcat(encname, ".encbin3");
+            strcat(encname, ".encbin3");            
         }
         FILE *encfile = fopen(encname, "w+b");
         bool enc_failed = false;
@@ -4299,7 +4303,25 @@ bool save_database(const char *src_filename, const char *password, uint64_t pass
 
 bool load_database(const char *src_filename, const char *password, uint64_t password_hash[4]) {
     if (!acquire_exclusive_lock(src_filename)) {
-        fprintf(stderr, "\x1b[1;31mFile: '%s' already open in separate instance. \n\x1b[1;33mClose the parallel instance and try again.\x1b[0m\n", src_filename);
+        bool file_sharing_error = false;
+
+        #ifdef _WIN32
+        unsigned long lock_err = GetLastError();
+        file_sharing_error = (lock_err == ERROR_SHARING_VIOLATION);
+        #else
+        int lock_err = errno;
+        file_sharing_error = (lock_err == EWOULDBLOCK);
+        #endif
+
+        if (file_sharing_error) {
+            fprintf(stderr, "\x1b[1;31mFile: '%s' already open in separate instance. \n\x1b[1;33mClose the parallel instance and try again.\x1b[0m\n", src_filename);
+        } else {
+            #ifdef _WIN32
+            fprintf(stderr, "\x1b[1;31mFailed to open database lock for '%s' (Win32 error %lu).\x1b[0m\n", src_filename, lock_err);
+            #else
+            fprintf(stderr, "\x1b[1;31mFailed to open database lock for '%s': %s\x1b[0m\n", src_filename, strerror(lock_err));
+            #endif
+        }
         return false;
     }
     if (password != NULL) {
@@ -4310,15 +4332,15 @@ bool load_database(const char *src_filename, const char *password, uint64_t pass
     FILE *srcfile = fopen(src_filename, "rb");
     if (srcfile == NULL || lock_fp == NULL) {
         if (lock_fp != NULL && srcfile == NULL && errno == ENOENT) {
-            if (!write_profile_data(NULL, 0)) {
+            if (!write_profile_data(NULL, 0)) { 
                 fprintf(stderr, "\x1b[1;31mFailed to create '%s'.\x1b[0m\n", src_filename);
                 return false;
             }
-            if (!save_database(src_filename, password, password_hash)) {
+            if (!save_database(src_filename, password, password_hash)) { 
                 fprintf(stderr, "\x1b[1;31mFailed to create '%s'.\x1b[0m\n", src_filename);
                 return false;
             }
-            return true;
+            return true; 
         }
         if (srcfile)    {fclose(srcfile);}
         release_exclusive_lock();
@@ -4343,7 +4365,7 @@ bool load_database(const char *src_filename, const char *password, uint64_t pass
             fclose(srcfile);
             free(tmpname);
             fprintf(stderr, "\x1b[1;31mFailed to load '%s'.\x1b[0m\n", src_filename);
-            return false;
+            return false;            
         }
         uint8_t flag_error = 0;
         if (!decrypt_file(encrypted, tmpfile, password_hash, &flag_error)) {
@@ -4406,7 +4428,7 @@ bool load_database(const char *src_filename, const char *password, uint64_t pass
             release_previous_hash();
             fprintf(stderr, "\x1b[1;31mFailed to load '%s': memory allocation failed.\x1b[0m\n", src_filename);
             return false;
-        }
+        }        
     }
     bool consistent = (records > 0) ? (get_profile_count(src_filename) == records) : file_size_consistent(lock_fp);
     if (!consistent) {
