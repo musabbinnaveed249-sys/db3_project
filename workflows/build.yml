@@ -1,0 +1,103 @@
+name: Build db3
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows x64
+            os: windows-2025
+            platform: windows
+            artifact: db3-windows-x64
+
+          - name: Linux x86-64
+            os: ubuntu-26.04
+            platform: linux
+            artifact: db3-linux-x64
+
+          - name: macOS Universal
+            os: macos-26
+            platform: macos
+            artifact: db3-macos-universal
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      # Windows
+      - name: Configure MSVC
+        if: matrix.platform == 'windows'
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: amd64
+
+      - name: Build Windows
+        if: matrix.platform == 'windows'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist | Out-Null
+
+          cl /nologo /Zc:preprocessor /std:c11 /utf-8 /Gy /GL /O2 /I. dataframetable3.c /Fe:dist\db3.exe /link /OPT:REF
+
+          if ($LASTEXITCODE -ne 0) {
+            exit $LASTEXITCODE
+          }
+
+      # Linux
+      - name: Install GCC 16
+        if: matrix.platform == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-16
+
+      - name: Build Linux
+        if: matrix.platform == 'linux'
+        run: |
+          mkdir -p dist
+
+          gcc-16 \
+            -D_FILE_OFFSET_BITS=64 \
+            -std=gnu11 \
+            -O2 \
+            -I. \
+            dataframetable3.c \
+            -o dist/db3
+
+      # macOS
+      - name: Build macOS Universal
+        if: matrix.platform == 'macos'
+        run: |
+          mkdir -p dist
+
+          clang \
+            -D_FILE_OFFSET_BITS=64 \
+            -std=gnu11 \
+            -O2 \
+            -I. \
+            -arch arm64 \
+            -arch x86_64 \
+            -mmacosx-version-min=11.0 \
+            dataframetable3.c \
+            -o dist/db3
+
+          lipo -info dist/db3
+
+      # Upload each platform's executable
+      - name: Upload executable
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.artifact }}
+          path: dist/db3*
+          if-no-files-found: error
