@@ -1,64 +1,99 @@
 # db3 — Employee Database
 
-`db3` is a terminal-based application for storing and managing employee records. A database is saved in a `.mbin3` file on your computer. You can add, edit, search, delete, and export records, and optionally protect a database with a password.
+`db3` is a terminal-based application for storing and managing employee records. It saves each database in a `.mbin3` file. You can add, edit, search, delete, import, and export employee records, and optionally protect a database with a password.
 
-Each employee record contains:
+Each employee record contains a name, phone number, date of birth, gender, qualification, and job title. Age is calculated automatically from the date of birth and the current date.
 
-- Name
-- Phone number
-- Date of birth
-- Gender
-- Qualification
-- Job title
+## Download
 
-Age is calculated from the date of birth and the current date; you do not enter or maintain it separately.
+Download the prebuilt version for your operating system from the latest GitHub Release. You do not need to download the source code or compile the program.
 
-## Get started
+| Operating system | Download | Package contents |
+| --- | --- | --- |
+| **Windows 64-bit** | [db3-windows-x64.zip](https://github.com/musabbinnaveed249-sys/db3_project/releases/latest/download/db3-windows-x64.zip) | `db3.exe` |
+| **Linux x86-64** | [db3-linux-x64.zip](https://github.com/musabbinnaveed249-sys/db3_project/releases/latest/download/db3-linux-x64.zip) | `db3` |
+| **macOS (Universal)** | [db3-macos-universal.zip](https://github.com/musabbinnaveed249-sys/db3_project/releases/latest/download/db3-macos-universal.zip) | `db3` for Intel and Apple silicon Macs |
 
-### 1. Download db3
+[View all releases and release notes](https://github.com/musabbinnaveed249-sys/db3_project/releases)
 
-Choose the executable for your operating system:
+The download links above always point to the assets with these filenames in the latest published release. To download an older version, open **View all releases**, select the required version, and download the matching ZIP file from its **Assets** section.
 
-- [Windows version](https://github.com/musabbinnaveed249-sys/db3_project/tree/main/win_exe)
-- [Linux version](https://github.com/musabbinnaveed249-sys/db3_project/tree/main/lin_exe)
+### Windows 64-bit
 
-Download the executable from the appropriate folder and open a terminal in the folder where you saved it.
+1. Download [db3-windows-x64.zip](https://github.com/musabbinnaveed249-sys/db3_project/releases/latest/download/db3-windows-x64.zip).
+2. Before extracting it, right-click the downloaded ZIP file in File Explorer and select **Properties**. On the **General** tab, look near the bottom for a **Security** notice saying that the file came from another computer. If an **Unblock** checkbox is available, select it, click **Apply**, and then **OK**. If there is no Unblock checkbox, continue.
+3. Right-click the ZIP file and select **Extract All**. Do not run `db3.exe` from inside the ZIP archive.
+4. Open the extracted folder. Run `db3.exe`, or open PowerShell in that folder and enter:
 
-### 2. Open or create a database
+   ```powershell
+   .\db3.exe employees
+   ```
 
-Run `db3` with a database name:
+This opens `employees.mbin3`, or creates it if it does not exist. Replace `employees` with a different database name when needed.
 
-**Windows**
+#### Windows 11 security warnings
 
-```powershell
-.\db3.exe employees
-```
+The Windows executable is not code-signed. Windows 11 can therefore show different warnings depending on which security feature blocks it. These warnings are not interchangeable:
 
-**Linux**
+- **“Windows protected your PC” (Microsoft Defender SmartScreen):** Select **More info**. Check that the app is `db3.exe` and that you downloaded it from the official db3 release page. If **Run anyway** is offered and you trust the download, select it. Some Windows policies do not offer this option.
+- **A downloaded-file warning or blocked-file message:** Use the ZIP file's **Properties → General → Unblock** procedure above, then extract the ZIP again. This removes the download-origin mark from that file; it does not turn off SmartScreen or Smart App Control.
+- **“Smart App Control blocked an app” (Smart App Control):** Windows 11 does not provide an exception for one specific executable. If you choose to run this unsigned build, the only user-facing option is to turn Smart App Control off system-wide: open **Windows Security → App & browser control → Smart App Control settings**, then select **Off**. This reduces protection for other applications too; it is not a db3-only exception. On recent Windows updates, Microsoft supports turning Smart App Control back on from the same settings page. Keep Windows updated and consult [Microsoft's Smart App Control FAQ](https://support.microsoft.com/en-us/windows/security/threat-malware-protection/smart-app-control-frequently-asked-questions) for the current availability on your Windows version.
 
-```bash
-./db3 employees
-```
+Do not disable Microsoft Defender Antivirus, create an antivirus exclusion, or restore a file that Defender identifies as malware. If Windows reports a malware detection, an administrator restriction, or a message other than an unsigned/unknown-publisher warning, stop and check the exact detection or contact your administrator. See Microsoft's guidance on [downloaded-file blocking](https://support.microsoft.com/en-us/windows/security/information-about-the-attachment-manager-in-microsoft-windows), [Smart App Control](https://support.microsoft.com/en-us/windows/security/threat-malware-protection/smart-app-control-frequently-asked-questions), and [Windows Security app and browser control](https://support.microsoft.com/en-us/windows/security/windows-security/app-browser-control-in-the-windows-security-app).
 
-The `.mbin3` extension is added automatically, so the example opens or creates `employees.mbin3` in the current directory. A new database starts empty.
+### Linux x86-64
 
-You can also start the program without a filename. It will ask you which database to open or create:
+1. Download [db3-linux-x64.zip](https://github.com/musabbinnaveed249-sys/db3_project/releases/latest/download/db3-linux-x64.zip).
+2. Extract the ZIP archive.
+3. Open a terminal in the extracted folder and run:
+
+   ```bash
+   chmod +x db3
+   ./db3 employees
+   ```
+
+This opens `employees.mbin3`, or creates it if it does not exist.
+
+### macOS (Intel and Apple silicon)
+
+The macOS download is a universal command-line executable for both Intel-based Macs and Apple silicon Macs. It is not signed or notarized by Apple. Recent macOS versions may therefore prevent it from running because it was downloaded from the internet.
+
+1. Download [db3-macos-universal.zip](https://github.com/musabbinnaveed249-sys/db3_project/releases/latest/download/db3-macos-universal.zip).
+2. Extract the ZIP archive.
+3. Open Terminal and change to the folder containing the extracted `db3` file. For example, type `cd ` (including the trailing space), drag the extracted folder from Finder into the Terminal window, and press Enter.
+4. Remove the quarantine attribute from this executable, make it executable, and launch it:
+
+   ```bash
+   xattr -d com.apple.quarantine ./db3
+   chmod +x ./db3
+   ./db3 employees
+   ```
+
+The `xattr` command removes the internet-download quarantine attribute from **this `db3` executable only**. It does not disable Gatekeeper for the Mac. If `xattr` reports `No such xattr: com.apple.quarantine`, the attribute is already absent; continue with `chmod` and run `db3`.
+
+This opens `employees.mbin3`, or creates it if it does not exist. Replace `employees` with a different database name when needed.
+
+Because `db3` is a standalone terminal executable rather than a macOS `.app` bundle, Apple's **System Settings → Privacy & Security → Open Anyway** instructions for apps may not show an entry for it. The Terminal procedure above is the relevant way to remove the quarantine attribute from this downloaded command-line file.
+
+Only do this for a copy downloaded from the official db3 GitHub Release linked above. If macOS reports that the file contains malware, **“will damage your computer,”** or is damaged/corrupted, do not remove security attributes to force it to run. Delete the file and download a fresh copy from the official release. Apple's guidance explains the difference between an unidentified developer warning and malware or tampering alerts: [Safely open apps on your Mac](https://support.apple.com/en-us/102445).
+
+### First launch and password protection
+
+You can start `db3` without specifying a database name. It will ask which `.mbin3` file to open or create:
 
 ```text
 Open/Create .mbin3 file:
 ```
 
-### 3. Choose password protection
-
-When you have not supplied a password on the command line, db3 asks whether the database is password-protected. Press Enter for **No**, or enter `Y` / `Yes` for **Yes**. For a protected database, enter its password when prompted.
+If you have not supplied a password on the command line, the program asks whether the database is password-protected. Press Enter for **No**, or enter `Y` / `Yes` for **Yes**. If the database is protected, enter its password when prompted.
 
 A new password must contain at least 13 characters, including:
 
-- One letter (`A–Z` or `a–z`)
-- One digit (`0–9`)
-- One printable special character (a character that is neither a letter nor a digit)
+- One letter (`A–Z` or `a–z`).
+- One digit (`0–9`).
+- One printable special character (a character that is neither a letter nor a digit).
 
-You can provide the database password when starting the program with `-pswrd` or `-password`:
+You can supply the password when starting the program with `-pswrd` or `-password`:
 
 ```text
 db3 employees -pswrd "MyStrongPass#01"
@@ -82,7 +117,9 @@ db3 employees -pswrd "MyStrongPass#01" -lim 50
 db3 -lim 50
 ```
 
-## Using the main screen
+## Using db3
+
+### Main screen
 
 The main screen displays the records in the current view. Each row has these columns:
 
@@ -99,23 +136,21 @@ The main screen displays the records in the current view. Each row has these col
 
 The status line shows how many records match the current filters, the record range being viewed, and the total number of records in the database.
 
-### The loaded record range
+### Loaded record range
 
 You can load and view up to **1,000 records at a time**. The initial range starts at record `0`; its size is controlled by `-lim` (default `100`). Filters only search records in the loaded range. Use `update` to move to another part of the database before filtering it.
-
-For example:
 
 ```text
 u -l 0 -u 100       # Load records 0 through 99
 u -l 100 -u 200     # Load records 100 through 199
-u -u default        # Set the upper limit to the default (100); the lower limit stays as it is
+u -u default        # Set the upper limit to the default (100)
 ```
 
 The upper limit is exclusive: `u -l 100 -u 200` loads records `100` through `199`.
 
 ## Commands
 
-Commands are lowercase and case-sensitive. Each command has a short form and a full form.
+Commands are lowercase and case-sensitive. Each command has a short form and a full form. Run a command by itself to use its interactive prompts where available, or supply options directly.
 
 | Short form | Full form | Purpose |
 | --- | --- | --- |
@@ -127,8 +162,6 @@ Commands are lowercase and case-sensitive. Each command has a short form and a f
 | `expt` | `export` | Export records to CSV or text. |
 | `s` | `save` | Save changes or change password protection. |
 | `x` | `exit` | Save changes and close the program. |
-
-Run a command by itself to use its interactive prompts where available. You can also supply options directly, as shown below.
 
 ### Find records — `f` / `filter`
 
@@ -143,8 +176,6 @@ f -dob "0/11/2000" -age 24
 f -phone "+92300"
 ```
 
-Available filter options:
-
 | Option | Matching behaviour |
 | --- | --- |
 | `-name <text>` | Name starts with the supplied text. |
@@ -157,7 +188,7 @@ Available filter options:
 
 Text filters are case-insensitive prefix searches, not substring searches. Age and gender must match exactly. Date components match exactly unless a component is `0`, which acts as a wildcard. For example, `25/12/0` matches 25 December in any year.
 
-If a filter command contains an invalid option or value, db3 reports the error and resets the active filters.
+If a filter command contains an invalid option or value, `db3` reports the error and resets the active filters.
 
 ### Change the loaded range — `u` / `update`
 
@@ -318,7 +349,9 @@ Saving keeps the program open. If the save fails, the program reports the error 
 ```text
 x
 ```
+
 or
+
 ```text
 exit
 ```
