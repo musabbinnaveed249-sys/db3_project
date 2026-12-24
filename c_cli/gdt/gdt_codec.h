@@ -5,27 +5,6 @@
 
 //Math
 
-/*
-static unsigned char collatz(uint64_t arg_num) {
-    uint64_t cycle = 0;
-    while (arg_num != 1) {
-        if (arg_num == 0) {
-            arg_num = 1;
-            cycle += 63;
-        } else if (arg_num % 2 == 0) {
-            arg_num /= 2;
-            cycle++;
-        } else {
-            arg_num *= 3;
-            arg_num++;
-            arg_num /= 2;
-            cycle += 2;
-        }
-    }
-    return (unsigned char)cycle;
-} 
-*/
-
 static uint64_t ull_collatz(uint64_t arg_num) {
     uint64_t cycle = 0;
     while (arg_num != 1) {
@@ -1047,7 +1026,7 @@ bool load_database(const char *src_filename, const char *password, uint64_t pass
                 fprintf(stderr, "\x1b[1;31mIncorrect password for '%s'.\x1b[0m\n", src_filename);
             } else if (flag_error & UNENCRYPTED) {
                 fprintf(stderr, "\x1b[1;31m'%s' is not password-protected. Open it without a password.\x1b[0m\n", src_filename);
-            } else /*if (flag_error & FILE_CORRUPTED)*/ {
+            } else {
                 fprintf(stderr, "\x1b[1;31mFailed to load '%s': the file may be corrupted.\x1b[0m\n", src_filename);
             }
             fclose(encrypted);

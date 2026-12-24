@@ -514,79 +514,6 @@ bool write_profile_data(const profile *_data, const size_t _elements) {
     return (fflush(file) != EOF);
 }
 
-/*
-bool write_const_profile_data(const char *filename, const profile *_data, size_t _data_size) {
-    profile *to_write = calloc(_data_size, sizeof(profile));
-    if (to_write == NULL) {
-        fprintf(stderr, "\x1b[1;31mMemory allocation failed.\x1b[0m\n");
-        return false;
-    }
-    int p = 0;
-    for (size_t i = 0; i < _data_size && p < 10; i++) {
-        if (to_write[i].age != _data[i].age) {
-            to_write[i].age = _data[i].age;
-        }
-        if (to_write[i].gender != _data[i].gender) {
-            to_write[i].gender = _data[i].gender;
-        }
-        if (to_write[i].name == NULL || strcmp(to_write[i].name, _data[i].name) != 0) {
-            if ((to_write[i].name = realloc(to_write[i].name, strlen(_data[i].name) + 1)) == NULL) {
-                i--; p++;
-                printf("\x1b[1;33m[Profile %zu] Retrying buffer copy... \x1b[1;31m(name copy failed %d times)\x1b[0m.\n", i+1, p);
-                continue;
-                }
-            to_write[i].name = strcpy(to_write[i].name, _data[i].name);
-        }
-        if (to_write[i].phone_no == NULL || strcmp(to_write[i].phone_no, _data[i].phone_no) != 0) {
-            if ((to_write[i].phone_no = realloc(to_write[i].phone_no, strlen(_data[i].phone_no) + 1)) == NULL) {
-                i--; p++;
-                printf("\x1b[1;33m[Profile %zu] Retrying buffer copy... \x1b[1;31m(number copy failed %d times)\x1b[0m.\n", i+1, p);
-                continue;
-                }
-            to_write[i].phone_no = strcpy(to_write[i].phone_no, _data[i].phone_no);
-        }
-        if (to_write[i].qualification == NULL || strcmp(to_write[i].qualification, _data[i].qualification) != 0) {
-            if ((to_write[i].qualification = realloc(to_write[i].qualification, strlen(_data[i].qualification) + 1)) == NULL) {
-                i--; p++;
-                printf("\x1b[1;33m[Profile %zu] Retrying buffer copy... \x1b[1;31m(qualification copy failed %d times).\x1b[0m\n", i+1, p);
-                continue;
-                }
-            to_write[i].qualification = strcpy(to_write[i].qualification, _data[i].qualification);
-        }
-        if (to_write[i].job_role == NULL || strcmp(to_write[i].job_role, _data[i].job_role) != 0) {
-            if ((to_write[i].job_role = realloc(to_write[i].job_role, strlen(_data[i].job_role) + 1)) == NULL) {
-                i--; p++;
-                printf("\x1b[1;33m[Profile %zu] Retrying buffer copy... \x1b[1;31m(job copy failed %d times).\x1b[0m\n", i+1, p);
-                continue;
-                }
-            to_write[i].job_role = strcpy(to_write[i].job_role, _data[i].job_role);
-        }
-    }
-    bool return_val = true;
-    if (p < 10 && !write_profile_data(filename, to_write, _data_size)) {
-        fprintf(stderr, "\x1b[1;31mFailed to write to file.\x1b[0m \n");
-        return_val = false;
-    } else if (p == 10) {
-        fprintf(stderr, "\x1b[1;31mFailed to write to profile.\x1b[0m \n");
-        return_val = false;
-    }
-    for (size_t i = 0; i < _data_size; i++) {
-        free(to_write[i].name);
-        free(to_write[i].phone_no);
-        free(to_write[i].qualification);
-        free(to_write[i].job_role);
-        to_write[i].name = NULL;
-        to_write[i].phone_no = NULL;
-        to_write[i].qualification = NULL;
-        to_write[i].job_role = NULL;
-    }
-    free(to_write);
-    to_write = NULL;
-    return return_val;
-}
-*/
-
-
 bool append_profile_data(const profile *_data, const size_t _elements) {
     if (lock_fp == NULL) {
         lock_fp = fopen_lock_file("r+b");
@@ -1294,10 +1221,6 @@ unsigned char parse_gender(const char *str) {
     return 0;
 }
 
-// /*display form of a stored gender ('m' or 'f')*/
-// const char *gender_str(unsigned char gender) {
-//     return (gender == 'm') ? "Male" : "Female";
-// }
 char **read_csv_row(FILE *csv, int *columns, bool *last_row) {
     *columns = 0;
     size_t arr_cap = 2, arr_len = 0;

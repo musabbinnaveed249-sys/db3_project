@@ -38,40 +38,6 @@ static int fseek_64bit(FILE *stream, long long offset, int origin) {
     return _fseeki64(stream, offset, origin);
 }
 
-/*
-
-static int get_screen_width(void) {
-    CONSOLE_SCREEN_BUFFER_INFO ci;
-    GetConsoleScreenBufferInfo(GetStdHandle(STD_OUTPUT_HANDLE), &ci);
-    int cols = ci.srWindow.Right - ci.srWindow.Left + 1;
-    return cols;
-}
-
-static void disable_wrap(void) {
-    HANDLE stdout_handle = GetStdHandle(STD_OUTPUT_HANDLE);
-    DWORD mode = 0;
-    GetConsoleMode(stdout_handle, &mode);
-    mode &= ~ENABLE_WRAP_AT_EOL_OUTPUT;
-    SetConsoleMode(stdout_handle, mode);
-    fputs("\x1b[?7l", stdout);
-    return;
-}
-
-static void enable_wrap(void) {
-    HANDLE stdout_handle = GetStdHandle(STD_OUTPUT_HANDLE);
-    DWORD mode = 0;
-    GetConsoleMode(stdout_handle, &mode);
-    mode |= ENABLE_WRAP_AT_EOL_OUTPUT;
-    SetConsoleMode(stdout_handle, mode);
-    fputs("\x1b[?7h", stdout);
-    return;
-}
-
-*/
-
-
-// #define struct _stat64 stat
-
 static HANDLE g_db_lock = INVALID_HANDLE_VALUE;
 
 static void release_exclusive_lock(void) {
@@ -138,27 +104,6 @@ static long long ftell_64bit(FILE *stream) {
 static int fseek_64bit(FILE *stream, long long offset, int origin) {
     return fseeko(stream, offset, origin);
 }
-
-/*
-
-static int get_screen_width(void) {
-    struct winsize ws;
-    ioctl(STDOUT_FILENO, TIOCGWINSZ, &ws);
-    int cols = ws.ws_col;
-    return cols;
-}
-
-static void disable_wrap(void) {
-    fputs("\x1b[?7l", stdout);
-    return;
-}
-
-static void enable_wrap(void) {
-    fputs("\x1b[?7h", stdout);
-    return;
-}
-
-*/
 
 static char **command_history = NULL;
 static size_t cmd_hist_count = 0;
@@ -296,45 +241,6 @@ int digit_len(const size_t integer, const int base) {
     return i;
 }
 
-/*
-static long long binary_search_int(const long long *dataset, const unsigned long long size, const long long search_value) { 
-    if (dataset == NULL) {
-        return -2;
-    }
-    unsigned long long smallest = 0, largest = size;
-    while (smallest < largest) {
-        // printf("%lld\n", dataset[(largest + smallest)/2]);
-        if (dataset[(largest - smallest)/2 + smallest] == search_value) {
-            return (largest - smallest)/2 + smallest;
-        } else if (dataset[(largest - smallest)/2 + smallest] < search_value) {
-            smallest += (largest - smallest)/2 + 1;
-        } else {
-            largest = (largest - smallest)/2 + smallest;
-        }
-    }
-    return -1;
-}
-
-static long long binary_search_string(const char **dataset, const unsigned long long size, const char *search_str) { 
-    if (dataset == NULL) {
-        return -2;
-    }
-    unsigned long long low = 0, high = size;
-    while (low < high) {
-        int cmp = strcmp(dataset[(high - low)/2 + low], search_str);
-        if (cmp == 0) {
-            return (high - low)/2 + low;
-        }
-        else if (cmp < 0) {
-            low += (high - low)/2 + 1;
-        }
-        else {
-            high = (high - low)/2 + low;
-        }
-    }
-    return -1;
-}
-*/
 // ------------------
 
 static bool copy_file(FILE *in, FILE *out) {

@@ -1,4 +1,3 @@
-// #pragma once
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -11,22 +10,6 @@
 
 #define CSV_IMPORT_BATCH 1024
 #define MEMORY_LOAD_LIMIT 1000
-
-/*
-Keep getdatatypes3.h in the same folder as source code.
-
-When compiling on Windows: (std:c17 or std:c11)
-for debugging:
-cl /Zi /Zc:preprocessor /std:c11 /utf-8 /Gy /GL /O2 /I. /W3 /wd4996 /fsanitize=address dataframetable3.c /Fe:db3.exe /link /OPT:REF /DEBUG
-for production:
-cl /Zc:preprocessor /std:c11 /utf-8 /Gy /GL /O2 /I. dataframetable3.c /Fe:db3.exe /link /OPT:REF
-
-When compiling on Linux/MacOS: (std=gnu11 or std=gnu17 or std=gnu23)
-for debugging:
-gcc-16 -D_FILE_OFFSET_BITS=64 -std=gnu11 -Wall -Wextra -O2 -fsanitize=address -I. dataframetable3.c -o db3
-for production:
-gcc-16 -D_FILE_OFFSET_BITS=64 -std=gnu11 -O2 -I. dataframetable3.c -o db3
-*/
 
 /*pass csv_profiles as a NULL pointer, and profile_count to retrieve the data.*/
 bool valid_csv_data(const char *filename, profile** csv_profiles, int *profile_count, size_t batch_size, long long *checkpoint) { 
@@ -918,9 +901,7 @@ int main(int argc, char *argv[]) {
                 }
             }
             char *cmd_av_root[] = {"x", "exit", "f", "filter", "u", "update", "o", "overwrite", "a", "append", "del", "delete", "expt", "export", "s", "save"};
-            /* bool *mode[] = {&ESC, &ctrl_f, &ctrl_u, &ctrl_o, &ctrl_a, &ctrl_d, &ctrl_e};
-             cmd_av_root pairs map to MODE_* bits in order: pair i/2 sets bit (i/2) 
-            */
+            /* cmd_av_root pairs map to MODE_* bits in order: pair i/2 sets bit (i/2) */
             for (int i=0; (size_t)i < sizeof(cmd_av_root)/sizeof(cmd_av_root[0]); i+=2) {
                 if (arg_count == 1 && (strcmp(cmd_parsed[0], cmd_av_root[i]) == 0 || strcmp(cmd_parsed[0], cmd_av_root[i+1]) == 0)) {
                     mode |= 1u << (i/2);
