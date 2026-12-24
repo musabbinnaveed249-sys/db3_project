@@ -125,13 +125,14 @@ The interactive password prompt is safer. Passing `-pswrd` or `-password` on the
 
 ## Startup options
 
-The database filename must come first when supplied. Options follow it and may be given in any order; they are forwarded to the backend console when the full-screen interface starts. If the filename is omitted, options can be supplied directly.
+The database filename must come before the other options, which may be given in any order. The one exception is `--cli`, which must be the very first argument. If the filename is omitted, the `-lim` and `-pswrd` options can be supplied directly.
 
 | Option | Purpose |
 | --- | --- |
 | `-lim <number>` | Number of records to load initially. Default `100`; accepted values `0`–`1000`. |
 | `-pswrd <password>` | Supply the database password without the interactive password prompt. |
 | `-password <password>` | Alias for `-pswrd`. |
+| `--cli` | Run the command-line interface without the full-screen panes. Must be the first argument. |
 
 Examples:
 
@@ -139,12 +140,8 @@ Examples:
 db3-1 employees -lim 250
 db3-1 -lim 50
 db3-1 employees -pswrd "MyStrongPass#01" -lim 50
-```
-
-To run only the original command-line interface without the full-screen panes:
-
-```text
 db3-1 --cli
+db3-1 --cli employees -lim 50
 ```
 
 ## Using db3-1
