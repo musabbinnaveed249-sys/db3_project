@@ -11,3 +11,6 @@ vt100 = "0.15"
 
 [build-dependencies]
 cc = "1"
+
+[profile.release]
+strip = true
