@@ -1,8 +1,15 @@
-# db3 — Employee Database
+# db3-1 — Employee Database
 
-`db3` is a terminal-based application for storing and managing employee records. It saves each database in a `.mbin3` file. You can add, edit, search, delete, import, and export employee records, and optionally protect a database with a password.
+`db3-1` is a terminal-based application for storing and managing employee records. It saves each database in a `.mbin3` file. You can add, edit, search, delete, import, and export employee records, and optionally protect a database with a password.
 
 Each employee record contains a name, phone number, date of birth, gender, qualification, and job title. Age is calculated automatically from the date of birth and the current date.
+
+`db3-1` runs the original C command-line interface as a backend inside a full-screen terminal interface:
+
+- **Records** (top pane) displays the database table output.
+- **Console** (bottom pane) is the live command-line interface. Type commands there, including password prompts, search filters, updates, and confirmations.
+
+Both panes are part of one executable. The `--cli` option starts the original command-line interface directly without the full-screen terminal interface.
 
 ## Download
 
@@ -10,76 +17,143 @@ Download the prebuilt version for your operating system from the latest GitHub R
 
 | Operating system | Download | Package contents |
 | --- | --- | --- |
-| **Windows 64-bit** | [db3-windows-x64.zip](https://github.com/musabbinnaveed249-sys/db3_project/releases/latest/download/db3-windows-x64.zip) | `db3.exe` |
-| **Linux x86-64** | [db3-linux-x64.zip](https://github.com/musabbinnaveed249-sys/db3_project/releases/latest/download/db3-linux-x64.zip) | `db3` |
-| **macOS (Universal)** | [db3-macos-universal.zip](https://github.com/musabbinnaveed249-sys/db3_project/releases/latest/download/db3-macos-universal.zip) | `db3` for Intel and Apple silicon Macs |
+| **Windows 64-bit** | [db3-1-windows-x64.zip](https://github.com/musabbinnaveed249-sys/db3_project/releases/latest/download/db3-1-windows-x64.zip) | `db3-1.exe` |
+| **Linux x86-64** | [db3-1-linux-x64.zip](https://github.com/musabbinnaveed249-sys/db3_project/releases/latest/download/db3-1-linux-x64.zip) | `db3-1` |
+| **Linux ARM64** | [db3-1-linux-arm64.zip](https://github.com/musabbinnaveed249-sys/db3_project/releases/latest/download/db3-1-linux-arm64.zip) | `db3-1` |
+| **macOS (Universal)** | [db3-1-macos-universal.zip](https://github.com/musabbinnaveed249-sys/db3_project/releases/latest/download/db3-1-macos-universal.zip) | `db3-1` for Intel and Apple silicon Macs |
 
 [View all releases and release notes](https://github.com/musabbinnaveed249-sys/db3_project/releases)
 
-The download links above always point to the assets with these filenames in the latest published release. To download an older version, open **View all releases**, select the required version, and download the matching ZIP file from its **Assets** section.
+The download links above always point to the assets with these filenames in the latest published release. To download an older version, open **View all releases**, select the required version, and download the matching archive from its **Assets** section.
 
-### Windows 64-bit
+## Install with a script
 
-1. Download [db3-windows-x64.zip](https://github.com/musabbinnaveed249-sys/db3_project/releases/latest/download/db3-windows-x64.zip).
+The repository includes installers in `installer/`. They download the matching release asset and install `db3-1` automatically. The commands below use the repository `musabbinnaveed249-sys/db3_project` on branch `main`; replace the URL if the repository is hosted elsewhere.
+
+### PowerShell (Windows, macOS, Linux)
+
+```powershell
+irm https://raw.githubusercontent.com/musabbinnaveed249-sys/db3_project/main/installer/install.ps1 | iex
+```
+
+From a local clone:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\installer\install.ps1
+```
+
+### Bash / sh / zsh (macOS, Linux, Git Bash on Windows)
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/musabbinnaveed249-sys/db3_project/main/installer/install.sh | sh
+```
+
+From a local clone:
+
+```sh
+chmod +x installer/install.sh
+./installer/install.sh
+```
+
+### Fish (macOS, Linux)
+
+```fish
+curl -fsSL https://raw.githubusercontent.com/musabbinnaveed249-sys/db3_project/main/installer/install.fish | fish
+```
+
+From a local clone:
+
+```fish
+chmod +x installer/install.fish
+./installer/install.fish
+```
+
+The scripts install to:
+
+| Platform | Default directory |
+| --- | --- |
+| Windows | `%LOCALAPPDATA%\Programs\db3-1` (added to the user `PATH`) |
+| macOS / Linux / Git Bash | `~/.local/bin` |
+| macOS / Linux with `--system` or root | `/usr/local/bin` (uses `sudo` when needed) |
+
+Useful options:
+
+```sh
+./installer/install.sh --version v0.1.0
+./installer/install.sh --dir "$HOME/bin"
+./installer/install.sh --system
+./installer/install.sh --source
+./installer/install.sh --help
+```
+
+`install.fish` accepts the same options. `install.ps1` accepts `-Version`, `-InstallDir`, `-System`, `-Source`, and `-Help`. With `--source` (`-Source` in PowerShell), the script builds from source instead of downloading a release. Windows uses `winget` for Rustup and Visual Studio Build Tools; macOS uses Homebrew when available, otherwise rustup; Linux uses rustup and `sudo` with the available package manager.
+
+Release binaries are not code-signed. See the platform notes below if Windows or macOS shows a security warning.
+
+### Manual installation
+
+#### Windows 64-bit
+
+1. Download [db3-1-windows-x64.zip](https://github.com/musabbinnaveed249-sys/db3_project/releases/latest/download/db3-1-windows-x64.zip).
 2. Before extracting it, right-click the downloaded ZIP file in File Explorer and select **Properties**. On the **General** tab, look near the bottom for a **Security** notice saying that the file came from another computer. If an **Unblock** checkbox is available, select it, click **Apply**, and then **OK**. If there is no Unblock checkbox, continue.
-3. Right-click the ZIP file and select **Extract All**. Do not run `db3.exe` from inside the ZIP archive.
-4. Open the extracted folder. Run `db3.exe`, or open PowerShell in that folder and enter:
+3. Right-click the ZIP file and select **Extract All**. Do not run `db3-1.exe` from inside the ZIP archive.
+4. Open the extracted folder. Run `db3-1.exe`, or open PowerShell in that folder and enter:
 
    ```powershell
-   .\db3.exe employees
+   .\db3-1.exe employees
    ```
 
 This opens `employees.mbin3`, or creates it if it does not exist. Replace `employees` with a different database name when needed.
 
-#### Windows 11 security warnings
+##### Windows 11 security warnings
 
 The Windows executable is not code-signed. Windows 11 can therefore show different warnings depending on which security feature blocks it. These warnings are not interchangeable:
 
-- **“Windows protected your PC” (Microsoft Defender SmartScreen):** Select **More info**. Check that the app is `db3.exe` and that you downloaded it from the official db3 release page. If **Run anyway** is offered and you trust the download, select it. Some Windows policies do not offer this option.
+- **“Windows protected your PC” (Microsoft Defender SmartScreen):** Select **More info**. Check that the app is `db3-1.exe` and that you downloaded it from the official release page. If **Run anyway** is offered and you trust the download, select it. Some Windows policies do not offer this option.
 - **A downloaded-file warning or blocked-file message:** Use the ZIP file's **Properties → General → Unblock** procedure above, then extract the ZIP again. This removes the download-origin mark from that file; it does not turn off SmartScreen or Smart App Control.
-- **“Smart App Control blocked an app” (Smart App Control):** Windows 11 does not provide an exception for one specific executable. If you choose to run this unsigned build, the only user-facing option is to turn Smart App Control off system-wide: open **Windows Security → App & browser control → Smart App Control settings**, then select **Off**. This reduces protection for other applications too; it is not a db3-only exception. On recent Windows updates, Microsoft supports turning Smart App Control back on from the same settings page. Keep Windows updated and consult [Microsoft's Smart App Control FAQ](https://support.microsoft.com/en-us/windows/security/threat-malware-protection/smart-app-control-frequently-asked-questions) for the current availability on your Windows version.
+- **“Smart App Control blocked an app” (Smart App Control):** Windows 11 does not provide an exception for one specific executable. If you choose to run this unsigned build, the only user-facing option is to turn Smart App Control off system-wide: open **Windows Security → App & browser control → Smart App Control settings**, then select **Off**. This reduces protection for other applications too; it is not a db3-1-only exception. On recent Windows updates, Microsoft supports turning Smart App Control back on from the same settings page. Keep Windows updated and consult [Microsoft's Smart App Control FAQ](https://support.microsoft.com/en-us/windows/security/threat-malware-protection/smart-app-control-frequently-asked-questions) for the current availability on your Windows version.
 
 Do not disable Microsoft Defender Antivirus, create an antivirus exclusion, or restore a file that Defender identifies as malware. If Windows reports a malware detection, an administrator restriction, or a message other than an unsigned/unknown-publisher warning, stop and check the exact detection or contact your administrator. See Microsoft's guidance on [downloaded-file blocking](https://support.microsoft.com/en-us/windows/security/information-about-the-attachment-manager-in-microsoft-windows), [Smart App Control](https://support.microsoft.com/en-us/windows/security/threat-malware-protection/smart-app-control-frequently-asked-questions), and [Windows Security app and browser control](https://support.microsoft.com/en-us/windows/security/windows-security/app-browser-control-in-the-windows-security-app).
 
-### Linux x86-64
+#### Linux x86-64 and ARM64
 
-1. Download [db3-linux-x64.zip](https://github.com/musabbinnaveed249-sys/db3_project/releases/latest/download/db3-linux-x64.zip).
+1. Download [db3-1-linux-x64.zip](https://github.com/musabbinnaveed249-sys/db3_project/releases/latest/download/db3-1-linux-x64.zip) or [db3-1-linux-arm64.zip](https://github.com/musabbinnaveed249-sys/db3_project/releases/latest/download/db3-1-linux-arm64.zip) for your architecture.
 2. Extract the ZIP archive.
 3. Open a terminal in the extracted folder and run:
 
    ```bash
-   chmod +x db3
-   ./db3 employees
+   chmod +x db3-1
+   ./db3-1 employees
    ```
 
 This opens `employees.mbin3`, or creates it if it does not exist.
 
-### macOS (Intel and Apple silicon)
+#### macOS (Intel and Apple silicon)
 
 The macOS download is a universal command-line executable for both Intel-based Macs and Apple silicon Macs. It is not signed or notarized by Apple. Recent macOS versions may therefore prevent it from running because it was downloaded from the internet.
 
-1. Download [db3-macos-universal.zip](https://github.com/musabbinnaveed249-sys/db3_project/releases/latest/download/db3-macos-universal.zip).
+1. Download [db3-1-macos-universal.zip](https://github.com/musabbinnaveed249-sys/db3_project/releases/latest/download/db3-1-macos-universal.zip).
 2. Extract the ZIP archive.
-3. Open Terminal and change to the folder containing the extracted `db3` file. For example, type `cd ` (including the trailing space), drag the extracted folder from Finder into the Terminal window, and press Enter.
+3. Open Terminal and change to the folder containing the extracted `db3-1` file. For example, type `cd ` (including the trailing space), drag the extracted folder from Finder into the Terminal window, and press Enter.
 4. Remove the quarantine attribute from this executable, make it executable, and launch it:
 
    ```bash
-   xattr -d com.apple.quarantine ./db3
-   chmod +x ./db3
-   ./db3 employees
+   xattr -d com.apple.quarantine ./db3-1
+   chmod +x ./db3-1
+   ./db3-1 employees
    ```
 
-The `xattr` command removes the internet-download quarantine attribute from **this `db3` executable only**. It does not disable Gatekeeper for the Mac. If `xattr` reports `No such xattr: com.apple.quarantine`, the attribute is already absent; continue with `chmod` and run `db3`.
+The `xattr` command removes the internet-download quarantine attribute from **this `db3-1` executable only**. It does not disable Gatekeeper for the Mac. If `xattr` reports `No such xattr: com.apple.quarantine`, the attribute is already absent; continue with `chmod` and run `db3-1`.
 
 This opens `employees.mbin3`, or creates it if it does not exist. Replace `employees` with a different database name when needed.
 
-Because `db3` is a standalone terminal executable rather than a macOS `.app` bundle, Apple's **System Settings → Privacy & Security → Open Anyway** instructions for apps may not show an entry for it. The Terminal procedure above is the relevant way to remove the quarantine attribute from this downloaded command-line file.
+Because `db3-1` is a standalone terminal executable rather than a macOS `.app` bundle, Apple's **System Settings → Privacy & Security → Open Anyway** instructions for apps may not show an entry for it. The Terminal procedure above is the relevant way to remove the quarantine attribute from this downloaded command-line file.
 
-Only do this for a copy downloaded from the official db3 GitHub Release linked above. If macOS reports that the file contains malware, **“will damage your computer,”** or is damaged/corrupted, do not remove security attributes to force it to run. Delete the file and download a fresh copy from the official release. Apple's guidance explains the difference between an unidentified developer warning and malware or tampering alerts: [Safely open apps on your Mac](https://support.apple.com/en-us/102445).
+Only do this for a copy downloaded from the official GitHub Release linked above. If macOS reports that the file contains malware, **“will damage your computer,”** or is damaged/corrupted, do not remove security attributes to force it to run. Delete the file and download a fresh copy from the official release. Apple's guidance explains the difference between an unidentified developer warning and malware or tampering alerts: [Safely open apps on your Mac](https://support.apple.com/en-us/102445).
 
-### First launch and password protection
+## First launch and password protection
 
-You can start `db3` without specifying a database name. It will ask which `.mbin3` file to open or create:
+You can start `db3-1` with or without a database filename. Without one, the Console pane asks which `.mbin3` file to open or create:
 
 ```text
 Open/Create .mbin3 file:
@@ -96,12 +170,12 @@ A new password must contain at least 13 characters, including:
 You can supply the password when starting the program with `-pswrd` or `-password`:
 
 ```text
-db3 employees -pswrd "MyStrongPass#01"
+db3-1 employees -pswrd "MyStrongPass#01"
 ```
 
-### Startup options
+## Startup options
 
-Options go after the database filename and can be supplied in either order.
+Options go after the database filename and can be supplied in either order. They are forwarded to the backend console when the full-screen interface starts.
 
 | Option | Purpose |
 | --- | --- |
@@ -112,16 +186,25 @@ Options go after the database filename and can be supplied in either order.
 Examples:
 
 ```text
-db3 employees -lim 250
-db3 employees -pswrd "MyStrongPass#01" -lim 50
-db3 -lim 50
+db3-1 employees -lim 250
+db3-1 employees -pswrd "MyStrongPass#01" -lim 50
+db3-1 -lim 50
 ```
 
-## Using db3
+To run only the original command-line interface without the full-screen Records and Console panes:
 
-### Main screen
+```text
+db3-1 --cli
+```
 
-The main screen displays the records in the current view. Each row has these columns:
+## Using db3-1
+
+The main screen is divided into two panes:
+
+- **Database Records** (top) shows the table output for the current view. Its title includes the open database filename once a database is loaded. Before a database is opened, it shows `DB not yet accessed`.
+- **Console** (bottom) runs the original command-line interface. Prompts, errors, colored output, and the cursor appear here. Type commands in this pane; the table output updates in the Records pane.
+
+The table displays the records in the current view. Each row has these columns:
 
 | Column | Meaning |
 | --- | --- |
@@ -148,9 +231,39 @@ u -u default        # Set the upper limit to the default (100)
 
 The upper limit is exclusive: `u -l 100 -u 200` loads records `100` through `199`.
 
+## TUI controls
+
+All ordinary keys are sent to the Console pane, so the command-line interface works the same way it does in a terminal. The Records pane is active when `db3-1` starts; click a pane to make it active before using the scrolling shortcuts.
+
+| Input | Action |
+| --- | --- |
+| Typing, Enter, Backspace, arrows, Tab, Esc, Home, End, Delete, Page Up, Page Down | Sent to the Console pane |
+| Ctrl+C / Ctrl+D / Ctrl+Z / Ctrl+\ | Sent to the Console pane |
+| Mouse click | Select the Records or Console pane |
+| Mouse wheel | Scroll the pane under the pointer |
+| Drag a scrollbar | Scroll the Records or Console pane |
+| Scroll over a scrollbar | Scroll that pane |
+| Drag the border between Records and Console | Resize the two panes |
+| Ctrl+Up / Ctrl+Down | Scroll the active pane vertically |
+| Ctrl+Left / Ctrl+Right | Scroll the active pane horizontally |
+| Ctrl+PageUp / Ctrl+PageDown | Page-scroll the active pane |
+| Ctrl+Q | Exit the full-screen interface immediately |
+
+Save changes with `s` or `x` in the Console pane. `Ctrl+Q` closes the interface without asking the backend to save first.
+
+When the console session ends — for example, after typing `x` or `exit` — a **Session ended** dialog appears over the Records pane:
+
+- If the session closed normally, it reports `The database session was closed.`
+- If the session ended with an error, it reports `The console session ended. Check the Console pane for errors.` The Console pane remains visible with the error output.
+
+The dialog offers:
+
+- `O` — open another database (starts a fresh Console with no startup arguments).
+- `Q` or `Esc` — exit `db3-1`.
+
 ## Commands
 
-Commands are lowercase and case-sensitive. Each command has a short form and a full form. Run a command by itself to use its interactive prompts where available, or supply options directly.
+Commands are typed in the Console pane. They are lowercase and case-sensitive. Each command has a short form and a full form. Run a command by itself to use its interactive prompts where available, or supply options directly.
 
 | Short form | Full form | Purpose |
 | --- | --- | --- |
@@ -161,7 +274,7 @@ Commands are lowercase and case-sensitive. Each command has a short form and a f
 | `del` | `delete` | Delete records. |
 | `expt` | `export` | Export records to CSV or text. |
 | `s` | `save` | Save changes or change password protection. |
-| `x` | `exit` | Save changes and close the program. |
+| `x` | `exit` | Save changes and close the console session. |
 
 ### Find records — `f` / `filter`
 
@@ -188,7 +301,7 @@ f -phone "+92300"
 
 Text filters are case-insensitive prefix searches, not substring searches. Age and gender must match exactly. Date components match exactly unless a component is `0`, which acts as a wildcard. For example, `25/12/0` matches 25 December in any year.
 
-If a filter command contains an invalid option or value, `db3` reports the error and resets the active filters.
+If a filter command contains an invalid option or value, `db3-1` reports the error and resets the active filters.
 
 ### Change the loaded range — `u` / `update`
 
@@ -356,7 +469,7 @@ or
 exit
 ```
 
-`x` or `exit` saves the database and exits. Closing the terminal, terminating the program, or interrupting it before saving can discard unsaved changes. Use `s` whenever you want to make sure your latest changes are written to the database file without exiting.
+`x` or `exit` saves the database and exits the console session, which opens the **Session ended** dialog. Closing the terminal, terminating the program, or interrupting it before saving can discard unsaved changes. Use `s` whenever you want to make sure your latest changes are written to the database file without exiting.
 
 ## Field rules and limits
 
@@ -392,3 +505,45 @@ a -name "Sara Ahmed" -phone 03001234567 -qual "Bachelor of Science" -job Enginee
 | Export the displayed results | `expt -csv filtered.csv -displayed` |
 | Save without leaving | `s` |
 | Save and exit | `x` |
+
+## Building from source
+
+Release binaries are built directly from the source in this repository by the GitHub Actions workflow in `.github/workflows/build.yml`. Run it manually from the repository's **Actions** tab: select **Build db3-1**, then **Run workflow**. The workflow builds the Rust frontend and the C backend together for each platform and uploads these artifacts:
+
+| Platform | Artifact | Binary inside |
+| --- | --- | --- |
+| Windows x64 | `db3-1-windows-x64.zip` | `db3-1.exe` |
+| Linux x86-64 | `db3-1-linux-x64.zip` | `db3-1` |
+| Linux ARM64 | `db3-1-linux-arm64.zip` | `db3-1` |
+| macOS Universal | `db3-1-macos-universal.zip` | `db3-1` |
+
+The installers can also build from source and install missing prerequisites:
+
+```sh
+./installer/install.sh --source
+./installer/install.fish --source
+powershell -ExecutionPolicy Bypass -File .\installer\install.ps1 -Source
+```
+
+For a manual local build, run `cargo build --release --manifest-path rust_tui/Cargo.toml`. The executable is written to `rust_tui/target/release/db3-1.exe` on Windows and `rust_tui/target/release/db3-1` on macOS and Linux. `build.rs` compiles `../c_cli/dataframetable3.c` with `c_cli` as the include path into the `db3backend` static library and links it into the Rust executable.
+
+## Repository layout
+
+```text
+.github/
+  workflows/build.yml    Builds release executables from source
+c_cli/
+  dataframetable3.c      C backend / original CLI entry point
+  gdt/                   Header-only C support library
+rust_tui/
+  Cargo.toml
+  Cargo.lock
+  build.rs               Compiles and links the C static library
+  src/main.rs            Ratatui TUI, input, layout, panes, scrolling
+  src/pty.rs             PTY-backed backend process and table stream path
+  src/backend.rs         FFI entry point calling db3_c_main
+installer/
+  install.sh             POSIX shell installer
+  install.fish           Fish installer
+  install.ps1            PowerShell installer
+```

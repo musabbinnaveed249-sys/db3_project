@@ -1,5 +1,4 @@
-
-name: Build db3
+name: Build db3-1
 
 on:
   workflow_dispatch:
@@ -19,21 +18,29 @@ jobs:
           - name: Windows x64
             os: windows-2025
             platform: windows
-            package: db3-windows-x64.zip
+            package: db3-1-windows-x64.zip
 
           - name: Linux x86-64
             os: ubuntu-26.04
             platform: linux
-            package: db3-linux-x64.zip
+            package: db3-1-linux-x64.zip
+
+          - name: Linux ARM64
+            os: ubuntu-26.04
+            platform: linux-arm64
+            package: db3-1-linux-arm64.zip
 
           - name: macOS Universal
             os: macos-26
             platform: macos
-            package: db3-macos-universal.zip
+            package: db3-1-macos-universal.zip
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
 
       # Windows x64
       - name: Configure MSVC
@@ -49,11 +56,13 @@ jobs:
           $ErrorActionPreference = 'Stop'
           New-Item -ItemType Directory -Force dist | Out-Null
 
-          cl /nologo /Zc:preprocessor /std:c11 /utf-8 /Gy /GL /O2 /I. dataframetable3.c /Fe:dist\db3.exe /link /OPT:REF
+          cargo build --release --manifest-path rust_tui/Cargo.toml
 
           if ($LASTEXITCODE -ne 0) {
             exit $LASTEXITCODE
           }
+
+          Copy-Item -LiteralPath rust_tui/target/release/db3-1.exe -Destination dist/db3-1.exe
 
       - name: Package Windows
         if: matrix.platform == 'windows'
@@ -62,62 +71,91 @@ jobs:
           $ErrorActionPreference = 'Stop'
           Push-Location dist
           try {
-            Compress-Archive -LiteralPath db3.exe -DestinationPath db3-windows-x64.zip -Force
+            Compress-Archive -LiteralPath db3-1.exe -DestinationPath db3-1-windows-x64.zip -Force
           }
           finally {
             Pop-Location
           }
 
       # Linux x86-64
-      - name: Install GCC 16 and ZIP
+      - name: Install Linux build tools and ZIP
         if: matrix.platform == 'linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y gcc-16 zip
+          sudo apt-get install -y build-essential zip
 
       - name: Build Linux
         if: matrix.platform == 'linux'
         run: |
-          mkdir -p dist
+          cargo build --release --manifest-path rust_tui/Cargo.toml
 
-          gcc-16 \
-            -D_FILE_OFFSET_BITS=64 \
-            -std=gnu11 \
-            -O2 \
-            -I. \
-            dataframetable3.c \
-            -o dist/db3
+          mkdir -p dist
+          cp rust_tui/target/release/db3-1 dist/db3-1
 
       - name: Package Linux
         if: matrix.platform == 'linux'
         run: |
-          chmod +x dist/db3
-          zip -q -j dist/db3-linux-x64.zip dist/db3
+          chmod +x dist/db3-1
+          zip -q -j dist/db3-1-linux-x64.zip dist/db3-1
+
+      # Linux ARM64
+      - name: Install Linux ARM64 build tools and ZIP
+        if: matrix.platform == 'linux-arm64'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y zip gcc-aarch64-linux-gnu
+
+      - name: Install Linux ARM64 Rust target
+        if: matrix.platform == 'linux-arm64'
+        run: |
+          rustup target add aarch64-unknown-linux-gnu
+
+      - name: Build Linux ARM64
+        if: matrix.platform == 'linux-arm64'
+        env:
+          CC_aarch64_unknown_linux_gnu: aarch64-linux-gnu-gcc
+          AR_aarch64_unknown_linux_gnu: aarch64-linux-gnu-ar
+          CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER: aarch64-linux-gnu-gcc
+        run: |
+          cargo build --release --manifest-path rust_tui/Cargo.toml --target aarch64-unknown-linux-gnu
+
+          mkdir -p dist
+          cp rust_tui/target/aarch64-unknown-linux-gnu/release/db3-1 dist/db3-1
+
+      - name: Package Linux ARM64
+        if: matrix.platform == 'linux-arm64'
+        run: |
+          chmod +x dist/db3-1
+          zip -q -j dist/db3-1-linux-arm64.zip dist/db3-1
 
       # macOS Universal
+      - name: Install macOS Rust targets
+        if: matrix.platform == 'macos'
+        run: |
+          rustup target add aarch64-apple-darwin x86_64-apple-darwin
+
       - name: Build macOS
         if: matrix.platform == 'macos'
+        env:
+          MACOSX_DEPLOYMENT_TARGET: "11.0"
         run: |
           mkdir -p dist
 
-          clang \
-            -D_FILE_OFFSET_BITS=64 \
-            -std=gnu11 \
-            -O2 \
-            -I. \
-            -arch arm64 \
-            -arch x86_64 \
-            -mmacosx-version-min=11.0 \
-            dataframetable3.c \
-            -o dist/db3
+          cargo build --release --manifest-path rust_tui/Cargo.toml --target aarch64-apple-darwin
+          cargo build --release --manifest-path rust_tui/Cargo.toml --target x86_64-apple-darwin
 
-          lipo -info dist/db3
+          lipo -create \
+            rust_tui/target/aarch64-apple-darwin/release/db3-1 \
+            rust_tui/target/x86_64-apple-darwin/release/db3-1 \
+            -output dist/db3-1
+
+          lipo -info dist/db3-1
 
       - name: Package macOS
         if: matrix.platform == 'macos'
         run: |
-          chmod +x dist/db3
-          zip -q -j dist/db3-macos-universal.zip dist/db3
+          chmod +x dist/db3-1
+          zip -q -j dist/db3-1-macos-universal.zip dist/db3-1
 
       # Upload the ZIP files directly, without an additional ZIP wrapper
       - name: Upload packaged executable
